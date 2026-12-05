@@ -13,4 +13,4 @@ YATA_URL = "https://yata.yt/api/v1/travel/export/"
 # Buat KV Namespace bernama TORN_KV di Dashboard Cloudflare lalu isi ID-nya:
 [[kv_namespaces]]
 binding = "TORN_KV"
-id = "GANTI_DENGAN_KV_NAMESPACE_ID"
+id = "93ac7de3af164f9781a268924b77ff73"
