@@ -245,7 +245,18 @@ function stat(m){
  $("as").textContent=(S.cfg.auto?"Auto ON tiap "+S.cfg.poll+" mnt":"Auto OFF")+(ps?" · ["+ps+"]":"")+" · "+(m||"terakhir "+new Date().toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta",hour12:false})+" WIB")+" · restock tercatat: "+totEv();
 }
 
+const MIN_API_MS=45000;
+let lastApiCall=0,inFlightStock=false;
 async function fetchStock(q){
+ const nowReq=Date.now();
+ if(inFlightStock)return;
+ if(lastApiCall&&nowReq-lastApiCall<MIN_API_MS){
+  const waitS=Math.ceil((MIN_API_MS-(nowReq-lastApiCall))/1000);
+  if(!q)say("Tunggu "+waitS+" detik lagi sebelum ambil stock (batas aman 45 detik agar tidak kena limit API).",1);
+  return stat("cooldown "+waitS+" dtk");
+ }
+ inFlightStock=true;lastApiCall=nowReq;
+ try{
  const k=S.cfg.key.trim(),pm=S.cfg.provMode||"auto",reqs=[];
  const addReq=(name,raw)=>{
   const u=String(raw||"").trim();if(!u)return;
@@ -299,6 +310,7 @@ async function fetchStock(q){
  S.stk=merged;S.stkT=now;save();if(tab!=="S")go();
  if(!q)say("Stock diperbarui ("+notes.join(" + ")+")"+(errs.length?"\nCatatan: "+errs.join(" | "):""));
  stat(rs?"restock baru terdeteksi: "+rs:"");
+ }finally{inFlightStock=false}
 }
 
 let tm=null,wl=null;
