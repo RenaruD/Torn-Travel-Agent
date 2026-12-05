@@ -82,6 +82,7 @@ body.mobile .grid{grid-template-columns:1fr;gap:10px}
    <div><span class="lbl" id="lblProvMode"></span><select id="provMode"><option value="auto">YATA + Prometheus</option><option value="yata">YATA</option><option value="prom">Prometheus</option></select></div>
    <div><span class="lbl" id="lblProxy"></span><select id="useProxy"><option value="auto">Auto (/api/proxy)</option><option value="on">Proxy ON</option><option value="off">Direct</option></select></div>
   </div>
+  <span class="lbl" id="lblWorker"></span><input id="workerUrl" placeholder="https://torn-tracker-worker.subdomain.workers.dev">
   <span class="lbl" id="lblYata"></span><input id="stockUrl" placeholder="https://yata.yt/api/v1/travel/export/">
   <span class="lbl" id="lblProm"></span><input id="promUrl" placeholder="https://...">
   <span class="lbl" id="lblTrvUrl"></span><input id="travelUrl">
@@ -120,7 +121,7 @@ const I=[
  ["F","Edelweiss","❄️","swi",272],["F","Cherry Blossom","🌸","jap",277],["F","Peony","🌹","chi",276],
  ["F","Tribulus Omanense","🌵","uae",385],["F","African Violet","💜","sou",282]
 ];
-const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",promUrl:"",provMode:"auto",useProxy:"auto",auto:false,prof:{},travelUrl:"https://www.torn.com/page.php?sid=travel",tick:15,buf:3,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
+const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",workerUrl:"",promUrl:"",provMode:"auto",useProxy:"auto",auto:false,prof:{},travelUrl:"https://www.torn.com/page.php?sid=travel",tick:15,buf:3,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
 const LS="torn-tracker-v2",$=i=>document.getElementById(i);
 let S={chk:{},qty:{},stk:{},cfg:{},ev:{},zero:{},track:{},hist:{},logs:[],stkT:0,provInfo:{},travel:null};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
@@ -142,13 +143,14 @@ const TR={
   lblKey:"Kunci API Torn (disimpan hanya di peramban ini)",
   lblUrls:"URL sinkronisasi inventaris — satu per baris, pakai {KEY}. Awali # untuk menonaktifkan.",
   lblProvMode:"Penyedia Stok (khusus YATA & Prometheus)",lblProxy:"Proksi Localhost (/api/proxy)",
+  lblWorker:"URL Cloudflare Worker (Backend 24/7 + Proksi, opsional)",
   lblYata:"URL Stok YATA",lblProm:"URL Penyedia Stok Prometheus (pakai {KEY} jika butuh kunci API)",
   lblTrvUrl:"URL halaman travel Torn (dipakai tombol Terbang)",
   lblTick:"Interval tick restock Bits 'n' Bobs / cadangan (menit)",lblBuf:"Jeda aman setelah restock (menit)",
   autoNote:"Mode Otomatis mengambil data restock YATA/Prometheus secara acak setiap 45–60 detik agar aman dari batas API.",
   lblUnchk:"Sinkron juga menghapus centang jika jumlahnya 0",
   lblMins:"Waktu terbang standard (menit, bisa diubah)",
-  lblProf:"Siklus restock per plushie (menit)",
+  lblProf:"Siklus restock per item (menit)",
   lblProfNote:"Kiri: lama stok kosong sebelum restock. Kanan: lama stok habis terjual setelah restock.",
   lblLogTitle:"Catatan Restock Otomatis (.txt)",
   dlLog:"📥 Unduh Log (.txt)",ldLog:"📂 Muat Log (.txt)",clrLog:"🗑️ Reset Log",
@@ -178,13 +180,14 @@ const TR={
   lblKey:"Torn API key (stored only in this browser)",
   lblUrls:"Inventory sync URLs — one per line, use {KEY}. Prefix with # to disable.",
   lblProvMode:"Stock Provider (YATA & Prometheus only)",lblProxy:"Localhost Proxy (/api/proxy)",
+  lblWorker:"Cloudflare Worker URL (24/7 Backend + Proxy, optional)",
   lblYata:"YATA Stock URL",lblProm:"Prometheus Provider URL (use {KEY} if API key needed)",
   lblTrvUrl:"Torn travel page URL (used by Fly button)",
   lblTick:"Bits 'n' Bobs / fallback tick interval (minutes)",lblBuf:"Safe buffer after restock (minutes)",
   autoNote:"Auto mode polls YATA/Prometheus at a randomized 45–60s interval to avoid rate limits.",
   lblUnchk:"Sync also unchecks items when quantity is 0",
   lblMins:"Standard flight times (minutes, editable)",
-  lblProf:"Restock cycle per plushie (minutes)",
+  lblProf:"Restock cycle per item (minutes)",
   lblProfNote:"Left: empty duration before restock. Right: sell-out duration after restock.",
   lblLogTitle:"Auto Restock Log (.txt)",
   dlLog:"📥 Download Log (.txt)",ldLog:"📂 Load Log (.txt)",clrLog:"🗑️ Reset Log",
@@ -231,7 +234,7 @@ function applyChrome(){
  $("trvNote").textContent=t("trvNote");
  $("lblKey").textContent=t("lblKey");$("lblUrls").textContent=t("lblUrls");
  $("lblProvMode").textContent=t("lblProvMode");$("lblProxy").textContent=t("lblProxy");
- $("lblYata").textContent=t("lblYata");$("lblProm").textContent=t("lblProm");
+ $("lblWorker").textContent=t("lblWorker");$("lblYata").textContent=t("lblYata");$("lblProm").textContent=t("lblProm");
  $("lblTrvUrl").textContent=t("lblTrvUrl");$("lblTick").textContent=t("lblTick");$("lblBuf").textContent=t("lblBuf");
  $("autoNote").textContent=t("autoNote");$("lblUnchk").textContent=t("lblUnchk");
  $("lblMins").textContent=t("lblMins");$("lblProf").textContent=t("lblProf");$("lblProfNote").textContent=t("lblProfNote");
@@ -257,7 +260,14 @@ function chips(){
 }
 
 const MIN_EV=6;
-const PROF={"camel plushie":{w:14,s:39},"panda plushie":{w:15,s:37},"lion plushie":{w:15,s:36},"red fox plushie":{w:14,s:33},"monkey plushie":{w:15,s:41,a:Date.UTC(2026,11,5,6,21)},"nessie plushie":{w:16,s:39},"jaguar plushie":{w:15,s:34,a:Date.UTC(2026,11,5,6,18)},"stingray plushie":{w:14,s:33,a:Date.UTC(2026,11,5,6,20)},"wolverine plushie":{w:14,s:51,a:Date.UTC(2026,11,5,7,36)},"chamois plushie":{w:15,s:33,a:Date.UTC(2026,11,5,6,24)}};
+const PROF={
+ "camel plushie":{w:14,s:39},"panda plushie":{w:15,s:37},"lion plushie":{w:15,s:36},"red fox plushie":{w:14,s:33},
+ "monkey plushie":{w:15,s:41,a:Date.UTC(2026,11,5,6,21)},"nessie plushie":{w:16,s:39},"jaguar plushie":{w:15,s:34,a:Date.UTC(2026,11,5,6,18)},
+ "stingray plushie":{w:14,s:33,a:Date.UTC(2026,11,5,6,20)},"wolverine plushie":{w:14,s:51,a:Date.UTC(2026,11,5,7,36)},"chamois plushie":{w:15,s:33,a:Date.UTC(2026,11,5,6,24)},
+ "dahlia":{w:15,s:40},"banana orchid":{w:15,s:35},"crocus":{w:15,s:45},"orchid":{w:15,s:35},
+ "heather":{w:15,s:38},"ceibo flower":{w:15,s:42},"edelweiss":{w:15,s:35},"cherry blossom":{w:15,s:40},
+ "peony":{w:15,s:35},"tribulus omanense":{w:15,s:36},"african violet":{w:15,s:35}
+};
 
 function cyc(n){const k=L(n),p=PROF[k];if(!p)return null;const o=Object.assign({},p,S.cfg.prof[k]||{}),ev=S.ev[k]||[],le=ev.length?ev[ev.length-1]:0,a=Math.max(o.a||0,le);return{w:o.w,s:o.s,C:(o.w+o.s)*6e4,a,obs:le>=(o.a||0)&&le>0}}
 function histAvg(n){
@@ -308,7 +318,7 @@ function nextDep(c,n){
  if(s&&s.nextRestock&&s.nextRestock>now){nextR=s.nextRestock;srcTag="provider"}
  else if(s&&s.q===0&&z&&q&&now-z<=q.w*2*6e4){const r0=z+q.w*6e4,kS=Math.max(0,Math.ceil((now+fm-safeOff-r0)/restockMs));nextR=r0+kS*restockMs;srcTag="zero"}
  else if(p.ok&&p.last&&now-p.last<=10*restockMs){const kS=Math.max(1,Math.ceil((now+fm-safeOff-p.last)/restockMs));nextR=p.last+kS*restockMs;srcTag="hist"}
- else if(q&&q.a){const kS=Math.max(0,Math.ceil((now+fm-safeOff-q.a)/q.C));nextR=q.a+kS*q.C;srcTag="prof"}
+ else if(q&&q.a&&now-q.a<=24*q.C){const kS=Math.max(0,Math.ceil((now+fm-safeOff-q.a)/q.C));nextR=q.a+kS*q.C;srcTag="prof"}
  else{const tk=S.cfg.tick*6e4;nextR=Math.ceil((now+fm-safeOff)/tk)*tk;srcTag="tick"}
 
  const arr=nextR+safeOff,dep=arr-fm;
@@ -409,10 +419,12 @@ function travel(){
 
 function walk(o,cb){if(Array.isArray(o))o.forEach(x=>walk(x,cb));else if(o&&typeof o==="object"){cb(o);Object.values(o).forEach(v=>walk(v,cb))}}
 const isLocal=()=>["localhost","127.0.0.1",""].includes(location.hostname);
+const workerBase=()=>String(S.cfg.workerUrl||"").trim().replace(/\/+$/,"");
+const proxyBase=()=>{const wb=workerBase();if(wb)return wb+"/api/proxy?url=";if(isLocal()&&location.protocol.startsWith("http"))return"/api/proxy?url=";return""};
 async function getJ(u){
- const mode=S.cfg.useProxy||"auto";
- if(mode==="on"&&location.protocol.startsWith("http")){
-  const r=await fetch("/api/proxy?url="+encodeURIComponent(u));
+ const mode=S.cfg.useProxy||"auto",pb=proxyBase();
+ if(mode==="on"&&pb){
+  const r=await fetch(pb+encodeURIComponent(u));
   if(!r.ok)throw new Error("Proxy HTTP "+r.status);
   return r.json();
  }
@@ -421,13 +433,31 @@ async function getJ(u){
   if(!r.ok)throw new Error("HTTP "+r.status);
   return await r.json();
  }catch(err){
-  if(mode==="auto"&&isLocal()&&location.protocol.startsWith("http")){
-   const r=await fetch("/api/proxy?url="+encodeURIComponent(u));
+  if(mode==="auto"&&pb){
+   const r=await fetch(pb+encodeURIComponent(u));
    if(!r.ok)throw new Error("Proxy HTTP "+r.status);
    return r.json();
   }
   throw err;
  }
+}
+async function syncFromWorker(forcePoll=false){
+ const wb=workerBase();if(!wb)return null;
+ const r=await fetch(wb+(forcePoll?"/api/poll":"/api/state"));
+ if(!r.ok)throw new Error("Worker HTTP "+r.status);
+ const d=await r.json();
+ if(!d||!d.ok)return d;
+ if(d.stk&&Object.keys(d.stk).length)S.stk=d.stk;
+ if(d.stkT)S.stkT=d.stkT;
+ if(d.ev)S.ev=Object.assign({},S.ev,d.ev);
+ if(d.zero)S.zero=Object.assign({},S.zero,d.zero);
+ if(d.track)S.track=Object.assign({},S.track,d.track);
+ if(d.hist)S.hist=Object.assign({},S.hist,d.hist);
+ if(d.summary)S.summary=Object.assign({},S.summary,d.summary);
+ if(Array.isArray(d.logs)&&d.logs.length)S.logs=d.logs.slice(-1000);
+ if(d.provInfo)S.provInfo=d.provInfo;
+ save();
+ return d;
 }
 
 async function fetchTravelStatus(){
@@ -573,8 +603,19 @@ async function fetchStock(q){
   };
   if(pm==="auto"||pm==="yata")addReq("YATA",S.cfg.stockUrl);
   if(pm==="auto"||pm==="prom")addReq("Prometheus",S.cfg.promUrl);
-  if(!reqs.length){if(!q)say(t("noProvUrl"),1);return stat("no URL")}
   if(k)fetchTravelStatus();
+  if(workerBase()){
+   try{
+    const wd=await syncFromWorker(true);
+    if(wd&&wd.ok&&wd.stk&&Object.keys(wd.stk).length){
+     if(tab!=="S")go();
+     const cnt=Object.keys(wd.stk).length;
+     if(!q)say((S.cfg.lang==="en"?"Synced from Worker (":"Sinkron dari Worker (")+cnt+" item)");
+     return stat(wd.skipped?"worker cache":"worker ok");
+    }
+   }catch(e){}
+  }
+  if(!reqs.length){if(!q)say(t("noProvUrl"),1);return stat("no URL")}
 
   const res=await Promise.allSettled(reqs.map(async r=>({name:r.name,data:parseStock(await getJ(r.url),r.name)})));
   const merged={},notes=[],errs=[],pInfo={};
@@ -655,7 +696,7 @@ function setAuto(){
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.cfg.auto){wake();fetchStock(true)}});
 
 function settings(){
- ["key","urls","stockUrl","promUrl","provMode","useProxy","travelUrl","tick","buf"].forEach(i=>{
+ ["key","urls","workerUrl","stockUrl","promUrl","provMode","useProxy","travelUrl","tick","buf"].forEach(i=>{
   $(i).value=S.cfg[i]??"";
   const ev=["provMode","useProxy"].includes(i)?"onchange":"oninput";
   $(i)[ev]=()=>{S.cfg[i]=["tick","buf"].includes(i)?Math.max(i==="tick"?1:0,+$(i).value||0):$(i).value;save();if(tab==="T")travel()};
@@ -694,13 +735,16 @@ $("logFile").onchange=async e=>{
 };
 twoStep($("clrLog"),()=>t("clrLog"),()=>{
  S.logs=[];S.hist={};S.track={};S.summary={};save();renderLogs();
+ if(workerBase())fetch(workerBase()+"/api/logs",{method:"DELETE"}).catch(()=>{});
  if(isLocal()&&location.protocol.startsWith("http"))fetch("/api/logs",{method:"DELETE"}).catch(()=>{});
 });
 twoStep($("clr"),()=>t("clr"),()=>{S.ev={};S.zero={};S.hist={};S.track={};save();go();stat("cleared")});
 twoStep($("rst"),()=>t("rst"),()=>{S.chk={};save();go()});
 $("defs").onclick=()=>{const k=S.cfg.key,lg=S.cfg.lang,vw=S.cfg.view;S.cfg=JSON.parse(JSON.stringify(DEF));S.cfg.key=k;S.cfg.lang=lg;S.cfg.view=vw;save();settings();applyChrome();go()};
 
-if(isLocal()&&location.protocol.startsWith("http")){
+if(workerBase()){
+ syncFromWorker(false).then(d=>{if(d&&d.ok){go();stat("worker sync")}}).catch(()=>{});
+}else if(isLocal()&&location.protocol.startsWith("http")){
  fetch("/api/logs").then(r=>r.json()).then(d=>{if(d&&d.ok&&d.text){const ls=d.text.split(/\r?\n/).filter(Boolean);parseSummaryLines(ls);if(!S.logs.length){S.logs=ls.slice(-1000)}save();if(tab==="S")renderLogs()}}).catch(()=>{});
 }
 

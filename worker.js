@@ -1,0 +1,313 @@
+/**
+ * Cloudflare Worker untuk Torn Tracker (24/7 Auto-Restock + CORS Proxy + Auto-Summary)
+ * Environment Variables (opsional di Dashboard Cloudflare):
+ *   YATA_URL = "https://yata.yt/api/v1/travel/export/"
+ *   PROM_URL = "https://..." (URL endpoint JSON Prometheus jika ada)
+ * KV Binding (wajib):
+ *   TORN_KV
+ */
+
+const TRACK_ITEMS = [
+  "sheep plushie", "teddy bear plushie", "kitten plushie", "jaguar plushie",
+  "wolverine plushie", "nessie plushie", "red fox plushie", "monkey plushie",
+  "chamois plushie", "panda plushie", "camel plushie", "stingray plushie", "lion plushie",
+  "dahlia", "banana orchid", "crocus", "orchid", "heather", "ceibo flower",
+  "edelweiss", "cherry blossom", "peony", "tribulus omanense", "african violet"
+];
+const TRACK_SET = new Set(TRACK_ITEMS);
+const STATE_KEY = "torn_tracker_state_v1";
+const MIN_POLL_MS = 45000;
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type"
+};
+
+function jsonResp(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...CORS_HEADERS }
+  });
+}
+
+function normTs(v) {
+  const n = Number(v);
+  if (!n || !isFinite(n)) return 0;
+  return n < 1e12 ? n * 1000 : n;
+}
+
+function parseDurMs(v) {
+  const n = Number(v);
+  if (!n || !isFinite(n)) return 0;
+  return n < 500 ? n * 60000 : n < 86400 ? n * 1000 : 0;
+}
+
+function wibFull(ts) {
+  return new Date(ts).toLocaleString("sv-SE", { timeZone: "Asia/Jakarta" }).replace(" ", " ");
+}
+
+function walk(o, cb) {
+  if (Array.isArray(o)) o.forEach(x => walk(x, cb));
+  else if (o && typeof o === "object") {
+    cb(o);
+    Object.values(o).forEach(v => walk(v, cb));
+  }
+}
+
+function parseStock(j, src) {
+  const out = {};
+  const rootTs = normTs(j.timestamp || j.update || j.updated || j.last_updated || 0);
+  let maxU = rootTs;
+
+  const extract = (o, cTs) => {
+    const nm = o.name || o.item_name;
+    if (typeof nm !== "string") return;
+    const k = nm.toLowerCase();
+    if (!TRACK_SET.has(k)) return;
+    const q = o.quantity ?? o.stock ?? o.amount;
+    if (q == null) return;
+    const u = normTs(o.update || o.updated || o.last_updated || o.timestamp || cTs);
+    if (u > maxU) maxU = u;
+    const avgRestock = parseDurMs(o.avg_restock || o.average_restock_time || o.restock_avg || 0);
+    const avgSell = parseDurMs(o.avg_sellout || o.average_time_to_sell_out || o.sellout_avg || o.sell_out || 0);
+    const nextRestock = normTs(o.next_restock || o.next_restock_might_happen || o.estimated_restock || 0);
+    const prev = out[k];
+    if (!prev || u >= prev.u) {
+      out[k] = { q: Number(q), c: Number(o.cost ?? o.price) || 0, u, src, avgRestock, avgSell, nextRestock };
+    }
+  };
+
+  const roots = [j.stocks, j.countries, j.data, j].filter(x => x && typeof x === "object" && !Array.isArray(x));
+  for (const rt of roots) {
+    for (const cv of Object.values(rt)) {
+      if (!cv || typeof cv !== "object") continue;
+      const cTs = normTs(cv.update || cv.updated || cv.last_updated || cv.timestamp || rootTs);
+      if (cTs > maxU) maxU = cTs;
+      const arr = Array.isArray(cv) ? cv : Array.isArray(cv.stocks) ? cv.stocks : Array.isArray(cv.items) ? cv.items : null;
+      if (arr) {
+        for (const o of arr) if (o && typeof o === "object") extract(o, cTs);
+      }
+    }
+  }
+  if (!Object.keys(out).length) walk(j, o => { if (o && typeof o === "object") extract(o, rootTs); });
+  return { items: out, u: maxU || Date.now() };
+}
+
+function compactLogs(S) {
+  const raw = (S.logs || []).filter(l => !l.startsWith("[SUMMARY]") && !l.startsWith("# Auto-summary"));
+  const map = {};
+  for (const [k, v] of Object.entries(S.summary || {})) {
+    const pn = v.peakN || v.count || 0;
+    const hn = v.halfN || v.count || 0;
+    const sn = v.sellN || v.count || 0;
+    map[k] = {
+      count: v.count || 0,
+      pkSum: (v.avgPeak || 0) * pn, pkN: v.avgPeak ? pn : 0,
+      hfSum: ((v.avgHalfMs || 0) / 60000) * hn, hfN: v.avgHalfMs ? hn : 0,
+      slSum: ((v.avgSellMs || 0) / 60000) * sn, slN: v.avgSellMs ? sn : 0
+    };
+  }
+  for (const ln of raw) {
+    const p = ln.split("|").map(x => x.trim());
+    if (p.length < 4) continue;
+    const k = p[2].toLowerCase();
+    const ev = p[3].toUpperCase();
+    const st = map[k] || (map[k] = { count: 0, pkSum: 0, pkN: 0, hfSum: 0, hfN: 0, slSum: 0, slN: 0 });
+    if (ev === "RESTOCK") {
+      st.count++;
+      const pk = Number((ln.match(/peak=(\d+)/) || [])[1] || 0);
+      if (pk) { st.pkSum += pk; st.pkN++; }
+    } else if (ev === "HALF_50%") {
+      const el = Number((ln.match(/elapsed=([\d.]+)m/) || [])[1] || 0);
+      if (el >= 1 && el <= 180) { st.hfSum += el; st.hfN++; }
+    } else if (ev === "SOLD_OUT") {
+      const sd = Number((ln.match(/sell_dur=([\d.]+)m/) || [])[1] || 0);
+      if (sd >= 1 && sd <= 240) { st.slSum += sd; st.slN++; }
+    }
+  }
+  const out = [`# Auto-summary ${wibFull(Date.now())} WIB`];
+  const nextSummary = {};
+  for (const k of Object.keys(map).sort()) {
+    const st = map[k];
+    const cnt = Math.max(st.count, st.pkN, 1);
+    const ap = st.pkN ? Number((st.pkSum / st.pkN).toFixed(1)) : 0;
+    const ah = st.hfN ? Number((st.hfSum / st.hfN).toFixed(1)) : 0;
+    const asl = st.slN ? Number((st.slSum / st.slN).toFixed(1)) : 0;
+    out.push(`[SUMMARY] ${k} | count=${cnt} | avg_peak=${ap} | pn=${st.pkN} | avg_half=${ah}m | hn=${st.hfN} | avg_sell=${asl}m | sn=${st.slN}`);
+    nextSummary[k] = { count: cnt, peakN: st.pkN, halfN: st.hfN, sellN: st.slN, avgPeak: ap, avgHalfMs: ah * 60000, avgSellMs: asl * 60000 };
+  }
+  S.summary = nextSummary;
+  S.logs = out;
+}
+
+async function loadState(env) {
+  const empty = { stk: {}, ev: {}, zero: {}, track: {}, hist: {}, summary: {}, logs: [], provInfo: {}, stkT: 0 };
+  if (!env.TORN_KV) return empty;
+  try {
+    const raw = await env.TORN_KV.get(STATE_KEY);
+    return raw ? Object.assign(empty, JSON.parse(raw)) : empty;
+  } catch {
+    return empty;
+  }
+}
+
+async function runPoll(env, force = false) {
+  const S = await loadState(env);
+  const now = Date.now();
+  if (!force && S.stkT && now - S.stkT < MIN_POLL_MS) {
+    return { ok: true, skipped: true, state: S };
+  }
+
+  const reqs = [];
+  const yataUrl = (env.YATA_URL || "https://yata.yt/api/v1/travel/export/").trim();
+  const promUrl = (env.PROM_URL || "").trim();
+  if (yataUrl) reqs.push({ name: "YATA", url: yataUrl });
+  if (promUrl) reqs.push({ name: "Prometheus", url: promUrl });
+
+  const results = await Promise.allSettled(
+    reqs.map(async r => {
+      const resp = await fetch(r.url, { headers: { "User-Agent": "TornTrackerWorker/1.0", Accept: "application/json" } });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      return { name: r.name, data: parseStock(await resp.json(), r.name) };
+    })
+  );
+
+  const merged = {};
+  const pInfo = {};
+  for (let i = 0; i < results.length; i++) {
+    const nm = reqs[i].name;
+    const r = results[i];
+    if (r.status === "fulfilled") {
+      const cnt = Object.keys(r.value.data.items).length;
+      pInfo[nm] = { ok: cnt > 0, n: cnt, u: r.value.data.u };
+      if (cnt) {
+        for (const [ik, val] of Object.entries(r.value.data.items)) {
+          const cur = merged[ik];
+          if (!cur || val.u > cur.u || (val.u === cur.u && val.q !== cur.q && nm === "Prometheus")) {
+            merged[ik] = val;
+          }
+        }
+      }
+    } else {
+      pInfo[nm] = { ok: false, n: 0, u: 0 };
+    }
+  }
+
+  S.provInfo = pInfo;
+  if (!Object.keys(merged).length) {
+    return { ok: false, state: S };
+  }
+
+  let changed = false;
+  const newLogs = [];
+  for (const n in merged) {
+    const o = S.stk[n];
+    const nw = merged[n];
+    const evTs = nw.u || now;
+    const tr = S.track[n] || (S.track[n] = { peak: 0, restockAt: 0, halfAt: 0, zeroAt: 0 });
+    if (!o || o.q !== nw.q || o.u !== nw.u) changed = true;
+
+    if (o) {
+      if ((o.q === 0 && nw.q > 0) || (nw.q - o.q >= Math.max(10, o.q * 0.2))) {
+        const a = S.ev[n] || (S.ev[n] = []);
+        if (!a.length || evTs - a[a.length - 1] > 3 * 60000) {
+          a.push(evTs);
+          if (a.length > 30) a.shift();
+          tr.peak = nw.q; tr.restockAt = evTs; tr.halfAt = 0; tr.zeroAt = 0;
+          delete S.zero[n];
+          newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | RESTOCK | qty=${nw.q} | peak=${nw.q}`);
+        }
+      } else if (tr.peak > 0 && !tr.halfAt && nw.q > 0 && nw.q <= tr.peak * 0.5) {
+        tr.halfAt = evTs;
+        newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | HALF_50% | qty=${nw.q}/${tr.peak} | elapsed=${Math.round((evTs - tr.restockAt) / 60000)}m`);
+      } else if (o.q > 0 && nw.q === 0) {
+        S.zero[n] = evTs; tr.zeroAt = evTs;
+        if (tr.restockAt) {
+          const hs = S.hist[n] || (S.hist[n] = []);
+          hs.push({ peak: tr.peak, restockAt: tr.restockAt, halfAt: tr.halfAt, zeroAt: evTs, halfMs: tr.halfAt ? tr.halfAt - tr.restockAt : 0, sellMs: evTs - tr.restockAt });
+          if (hs.length > 30) hs.shift();
+        }
+        newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | SOLD_OUT | qty=0 | sell_dur=${tr.restockAt ? Math.round((evTs - tr.restockAt) / 60000) + "m" : "-"}`);
+      }
+    } else {
+      if (nw.q > 0 && !tr.peak) { tr.peak = nw.q; tr.restockAt = evTs; }
+      if (nw.q === 0) S.zero[n] = S.zero[n] || evTs;
+    }
+  }
+
+  if (newLogs.length) {
+    S.logs.push(...newLogs);
+    if (S.logs.length > 800) compactLogs(S);
+    changed = true;
+  }
+  S.stk = merged;
+  S.stkT = now;
+
+  if (env.TORN_KV && (changed || force)) {
+    await env.TORN_KV.put(STATE_KEY, JSON.stringify(S));
+  }
+  return { ok: true, state: S };
+}
+
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+    const url = new URL(request.url);
+
+    if (url.pathname === "/api/health") {
+      return jsonResp({ ok: true, worker: true, kv: Boolean(env.TORN_KV) });
+    }
+
+    if (url.pathname === "/api/state") {
+      const S = await loadState(env);
+      if (!S.stkT || Date.now() - S.stkT > 180000) {
+        const polled = await runPoll(env, false);
+        return jsonResp({ ok: polled.ok, ...polled.state });
+      }
+      return jsonResp({ ok: true, ...S });
+    }
+
+    if (url.pathname === "/api/poll") {
+      const polled = await runPoll(env, false);
+      return jsonResp({ ok: polled.ok, skipped: Boolean(polled.skipped), ...polled.state });
+    }
+
+    if (url.pathname === "/api/logs") {
+      if (request.method === "DELETE") {
+        const S = await loadState(env);
+        S.logs = []; S.hist = {}; S.track = {}; S.summary = {}; S.ev = {}; S.zero = {};
+        if (env.TORN_KV) await env.TORN_KV.put(STATE_KEY, JSON.stringify(S));
+        return jsonResp({ ok: true, bytes: 0 });
+      }
+      const S = await loadState(env);
+      const text = (S.logs || []).join("\n");
+      return jsonResp({ ok: true, text, bytes: new TextEncoder().encode(text).length });
+    }
+
+    if (url.pathname === "/api/proxy") {
+      const target = (url.searchParams.get("url") || "").trim();
+      if (!target || (!target.startsWith("https://") && !target.startsWith("http://"))) {
+        return jsonResp({ error: "Invalid url" }, 400);
+      }
+      try {
+        const resp = await fetch(target, { headers: { "User-Agent": "TornTrackerWorker/1.0", Accept: "application/json" } });
+        const body = await resp.text();
+        return new Response(body, {
+          status: resp.status,
+          headers: { "Content-Type": resp.headers.get("Content-Type") || "application/json", ...CORS_HEADERS }
+        });
+      } catch (err) {
+        return jsonResp({ error: err.message }, 502);
+      }
+    }
+
+    return jsonResp({ ok: true, endpoints: ["/api/state", "/api/poll", "/api/logs", "/api/proxy"] });
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runPoll(env, true));
+  }
+};
