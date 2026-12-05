@@ -127,7 +127,7 @@ try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
 S.cfg=Object.assign({},DEF,S.cfg);
 if(/selections=inventory&key=\{KEY\}/.test(S.cfg.urls.replace(/^#.*$/gm,""))&&!S.cfg.urls.includes("/v2/user/inventory"))S.cfg.urls=DEF.urls;
 S.cfg.mins=Object.assign({},S.cfg.mins);S.cfg.prof=Object.assign({},S.cfg.prof);
-const TRACK_SET=new Set(I.map(i=>L(i[1])));
+const TRACK_SET=new Set(I.map(i=>i[1].toLowerCase()));
 S.ev=S.ev||{};S.zero=S.zero||{};S.track=S.track||{};S.hist=S.hist||{};S.summary=S.summary||{};S.logs=Array.isArray(S.logs)?S.logs:[];S.provInfo=S.provInfo||{};
 let tab="P",filt="Semua",nextAutoAt=0;
 
