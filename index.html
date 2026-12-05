@@ -25,12 +25,14 @@ textarea{min-height:80px}#q{flex:1;min-width:170px}
 .pl b{color:var(--ok)}.lbl{font-size:12px;color:var(--mut);margin:10px 0 4px;display:block}
 .g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.note{font-size:12px;color:var(--mut)}
 .go{display:block;text-align:center;text-decoration:none;padding:10px;border-radius:12px;background:linear-gradient(90deg,var(--ac),#4aa8ff);color:#fff;font-weight:600;font-size:15px}.cd{font-variant-numeric:tabular-nums;color:var(--ok)}
+.mbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 12px;margin-bottom:12px}.mbox.err{border-color:var(--wr)}.mh{display:flex;align-items:center;gap:8px}.mt{flex:1;min-width:0;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx{width:32px;height:32px;border-radius:99px;border:1px solid var(--bd);background:var(--c2);color:var(--tx);cursor:pointer;font-size:15px;flex:none}.mbox .msg{margin:8px 0 0}
 [hidden]{display:none!important}
 </style></head><body><div class="wrap">
 <h1>🧸 Torn Tracker</h1>
 <div class="tabs" id="tabs"></div>
-<div class="tools"><button class="b" id="sy">🔄 Sinkron Inventory</button><button class="b" id="sk">📦 Ambil Stock</button><select id="mode" style="width:auto" title="Moda penerbangan"><option value="1">Standard</option><option value="0.7">Airstrip (-30%)</option><option value="0.5">WLT (-50%)</option><option value="0.3">Business Class (-70%)</option></select></div>
-<p class="msg" id="msg"></p>
+<div class="tools"><button class="b" id="sy">🔄 Sinkron Inventory</button><button class="b" id="sk">📦 Ambil Stock</button><button class="b" id="au">⏱ Auto: OFF</button><select id="mode" style="width:auto" title="Moda penerbangan"><option value="1">Standard</option><option value="0.7">Airstrip (-30%)</option><option value="0.5">WLT (-50%)</option><option value="0.3">Business Class (-70%)</option></select></div>
+<p class="note" id="as"></p>
+<div class="mbox" id="mbox" hidden><div class="mh"><span class="mt" id="mt"></span><button class="mx" id="mm" title="Kecilkan">–</button><button class="mx" id="mc" title="Tutup">✕</button></div><p class="msg" id="msg"></p></div>
 
 <section id="list">
  <div class="box"><b id="cnt"></b> <span style="color:var(--mut)" id="pct"></span><div class="bar"><i id="fill"></i></div></div>
@@ -49,24 +51,26 @@ textarea{min-height:80px}#q{flex:1;min-width:170px}
  <span class="lbl">URL sinkron inventory — satu per baris, pakai {KEY} sebagai tempat key. Awali dengan # untuk menonaktifkan baris.</span><textarea id="urls"></textarea>
  <span class="lbl">URL sumber stock (format JSON ala YATA)</span><input id="stockUrl">
  <span class="lbl">URL halaman travel Torn (dipakai tombol Terbang)</span><input id="travelUrl">
- <div class="g2"><div><span class="lbl">Interval tick restock (menit)</span><input id="tick" type="number" min="1"></div><div><span class="lbl">Jeda setelah tick (menit)</span><input id="buf" type="number" min="0"></div></div>
+ <div class="g2"><div><span class="lbl">Interval tick restock (menit)</span><input id="tick" type="number" min="1"></div><div><span class="lbl">Jeda setelah tick (menit)</span><input id="buf" type="number" min="0"></div><div><span class="lbl">Interval auto stock (menit)</span><input id="poll" type="number" min="1"></div></div>
  <label class="row" style="margin-top:10px"><input type="checkbox" id="unchk" style="width:auto"> Sinkron juga menghapus centang jika jumlahnya 0</label></div>
  <div class="box"><b>Waktu terbang standard (menit, bisa diubah)</b><div class="g2" id="mins"></div></div>
- <div class="tools"><button class="b" id="defs">Kembalikan setelan awal</button><button class="b dg" id="rst">Hapus semua centang</button></div>
+ <div class="tools"><button class="b" id="defs">Kembalikan setelan awal</button><button class="b dg" id="clr">Hapus riwayat restock</button><button class="b dg" id="rst">Hapus semua centang</button></div>
 </section>
 </div>
 <script>
 const C={city:["Torn City","🏙️",0],mex:["Mexico","🇲🇽",26],cay:["Cayman Islands","🇰🇾",35],can:["Canada","🇨🇦",41],haw:["Hawaii","🏝️",134],uni:["United Kingdom","🇬🇧",159],arg:["Argentina","🇦🇷",167],swi:["Switzerland","🇨🇭",175],jap:["Japan","🇯🇵",225],chi:["China","🇨🇳",242],uae:["UAE","🇦🇪",271],sou:["South Africa","🇿🇦",297]};
 const I=[["P","Sheep Plushie","🐑","city"],["P","Teddy Bear Plushie","🧸","city"],["P","Kitten Plushie","🐱","city"],["P","Jaguar Plushie","🐆","mex"],["P","Wolverine Plushie","🦡","can"],["P","Nessie Plushie","🦕","uni"],["P","Red Fox Plushie","🦊","uni"],["P","Monkey Plushie","🐒","arg"],["P","Chamois Plushie","🐐","swi"],["P","Panda Plushie","🐼","chi"],["P","Camel Plushie","🐫","uae"],["P","Stingray Plushie","🦈","cay"],["P","Lion Plushie","🦁","sou"],
 ["F","Dahlia","🌺","mex"],["F","Banana Orchid","🍌","cay"],["F","Crocus","🌷","can"],["F","Orchid","🪻","haw"],["F","Heather","🌿","uni"],["F","Ceibo Flower","🌸","arg"],["F","Edelweiss","❄️","swi"],["F","Cherry Blossom","🌸","jap"],["F","Peony","🌹","chi"],["F","Tribulus Omanense","🌵","uae"],["F","African Violet","💜","sou"]];
-const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",travelUrl:"https://www.torn.com/page.php?sid=travel",tick:15,buf:2,mode:"1",unchk:false,mins:{}};
+const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",poll:2,auto:false,travelUrl:"https://www.torn.com/page.php?sid=travel",tick:15,buf:2,mode:"1",unchk:false,mins:{}};
 const LS="torn-tracker-v2",$=i=>document.getElementById(i);
-let S={chk:{},qty:{},stk:{},cfg:{}};try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
+let S={chk:{},qty:{},stk:{},cfg:{},ev:{},stkT:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
 S.cfg=Object.assign({},DEF,S.cfg);if(/selections=inventory&key=\{KEY\}/.test(S.cfg.urls.replace(/^#.*$/gm,""))&&!S.cfg.urls.includes("/v2/user/inventory"))S.cfg.urls=DEF.urls;S.cfg.mins=Object.assign({},S.cfg.mins);
 let tab="P",filt="Semua";
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const L=s=>s.toLowerCase(),mins=c=>S.cfg.mins[c]||C[c][2];
-const say=(t,e)=>{$("msg").textContent=t;$("msg").className="msg"+(e?" err":"")};
+let last="";
+const setMin=v=>{$("msg").hidden=v;$("mt").textContent=v?last.split("\n")[0]:"Pesan";$("mm").textContent=v?"+":"–";$("mm").title=v?"Perbesar":"Kecilkan"};
+const say=(t,e)=>{last=t;$("msg").textContent=t;$("mbox").className="mbox"+(e?" err":"");$("mbox").hidden=false;setMin(false)};
 const wib=d=>new Date(d).toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",hour12:false}).replace(".",":");
 const dur=m=>Math.floor(m/60)+"j "+Math.round(m%60)+"m";
 
@@ -76,15 +80,21 @@ function go(){tabs();$("list").hidden=!(tab==="P"||tab==="F");$("trv").hidden=ta
 function chips(){const cs=["Semua",...new Set(I.filter(i=>i[0]===tab).map(i=>C[i[3]][0]))];
  $("chips").innerHTML=cs.map(c=>`<button class="chip ${c===filt?"on":""}" data-c="${c}">${c}</button>`).join("");
  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filt=b.dataset.c;chips();list()})}
-function nextDep(c){const m=parseFloat(S.cfg.mode),f=mins(c)*m,tk=S.cfg.tick*6e4,bf=S.cfg.buf*6e4,T=Math.ceil((Date.now()+f*6e4-bf)/tk)*tk;return{d:T+bf-f*6e4,a:T+bf,f}}
+const MIN_EV=10;
+function stats(n){const a=S.ev[L(n)]||[];if(a.length<2)return{n:a.length};let t=0;for(let i=1;i<a.length;i++)t+=a[i]-a[i-1];const avg=t/(a.length-1);return{n:a.length,avg,last:a[a.length-1],ok:a.length>=MIN_EV}}
+function nextDep(c,n){const m=parseFloat(S.cfg.mode),f=mins(c)*m,fm=f*6e4,bf=S.cfg.buf*6e4,now=Date.now(),p=n?stats(n):{};
+ if(p.ok&&now-p.last<=8*p.avg){const k=Math.max(1,Math.ceil((now+fm-bf-p.last)/p.avg)),r=p.last+k*p.avg;return{d:r+bf-fm,a:r+bf,f,p,pr:1}}
+ const tk=S.cfg.tick*6e4,T=Math.ceil((now+fm-bf)/tk)*tk;return{d:T+bf-fm,a:T+bf,f,p}}
 const esc=u=>String(u).replace(/"/g,"&quot;");
-function fly(c){const x=nextDep(c);return`<div class="row">✈️ ${dur(x.f)} · berangkat <b>${wib(x.d)}</b> WIB <b class="cd" data-d="${x.d}"></b></div><a class="go" href="${esc(S.cfg.travelUrl)}" target="_blank" rel="noopener">✈️ Terbang ke ${C[c][0]}</a>`}
+function fly(c,n){const x=nextDep(c,n),p=x.p||{n:0};
+ const inf=n?`<div class="row">📊 ${x.pr?"jadwal dari rata-rata restock "+(p.avg/6e4).toFixed(1)+" mnt ("+p.n+" data)":"restock tercatat "+p.n+"/"+MIN_EV+" · sementara pakai jadwal tick"}</div>`:"";
+ return`<div class="row">✈️ ${dur(x.f)} · berangkat <b>${wib(x.d)}</b> WIB <b class="cd" data-d="${x.d}"></b></div>${inf}<a class="go" href="${esc(S.cfg.travelUrl)}" target="_blank" rel="noopener">✈️ Terbang ke ${C[c][0]}</a>`}
 function tickCd(){const now=Date.now();let st=false;document.querySelectorAll(".cd").forEach(e=>{const r=Math.round((+e.dataset.d-now)/1000);if(r<0){st=true;return}e.textContent=r===0?"· sekarang!":"· "+Math.floor(r/60)+":"+String(r%60).padStart(2,"0")+" lagi"});if(st){if(tab==="T")travel();else if(tab!=="S")list()}}
 function badges(n){const q=S.qty[n],s=S.stk[L(n)];return(q!=null?`<span class="tag q">Punya ×${q}</span>`:"")+(s?`<span class="tag s">Stock ${s.q.toLocaleString()}${s.c?" · $"+s.c.toLocaleString():""}</span>`:"")}
 function list(){const q=$("q").value.toLowerCase(),all=I.filter(i=>i[0]===tab);
  const v=all.filter(i=>(filt==="Semua"||C[i[3]][0]===filt)&&(i[1]+C[i[3]][0]).toLowerCase().includes(q));
  $("grid").innerHTML=v.map(i=>`<div class="card ${S.chk[i[1]]?"done":""}"><div class="emo">${i[2]}</div><div class="nm">${i[1]}</div>
- <div class="row">${C[i[3]][1]} <span class="tag">${C[i[3]][0]}</span> ${i[3]==="city"?"🏪 Bits 'n' Bobs":"🏪 Pasar "+C[i[3]][0]}</div><div class="row">${badges(i[1])}</div>${i[3]==="city"?"":fly(i[3])}
+ <div class="row">${C[i[3]][1]} <span class="tag">${C[i[3]][0]}</span> ${i[3]==="city"?"🏪 Bits 'n' Bobs":"🏪 Pasar "+C[i[3]][0]}</div><div class="row">${badges(i[1])}</div>${i[3]==="city"?"":fly(i[3],i[1])}
  <button class="btn" data-n="${i[1]}">${S.chk[i[1]]?"✔ Sudah punya":"Tandai punya"}</button></div>`).join("")||'<p class="note">Tidak ada hasil.</p>';
  $("grid").querySelectorAll(".btn").forEach(b=>b.onclick=()=>{S.chk[b.dataset.n]=!S.chk[b.dataset.n];save();list()});tickCd();
  const g=all.filter(i=>S.chk[i[1]]).length,p=Math.round(g/all.length*100);
@@ -94,10 +104,10 @@ function travel(){const m=parseFloat($("mode").value),now=Date.now(),tk=S.cfg.ti
  $("tg").innerHTML=Object.keys(C).filter(c=>c!=="city").map(c=>{const f=mins(c)*m,fm=f*6e4,t0=Math.ceil((now+fm-bf)/tk)*tk;
   const pl=[0,1,2].map(k=>{const T=t0+k*tk,d=T+bf-fm;return`<div class="pl"><span>Berangkat <b>${wib(d)}</b> (${Math.max(0,Math.round((d-now)/6e4))} mnt lagi)</span><span>tiba ${wib(T+bf)}</span></div>`}).join("");
   const its=I.filter(i=>i[3]===c).map(i=>{const s=S.stk[L(i[1])];return`<span class="tag ${S.chk[i[1]]?"q":""}">${i[2]} ${i[1]}${s?" · "+s.q.toLocaleString():""}</span>`}).join(" ");
-  return`<div class="card"><div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">✈️ ${dur(f)} sekali jalan</div><div class="row">${its}</div>${pl}<a class="go" href="${esc(S.cfg.travelUrl)}" target="_blank" rel="noopener">✈️ Terbang ke ${C[c][0]}</a></div>`}).join("")}
+  return`<div class="card"><div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">✈️ ${dur(f)} sekali jalan</div><div class="row">${its}</div>${pl}${I.filter(i=>i[3]===c&&stats(i[1]).ok).map(i=>{const x=nextDep(c,i[1]);return x.pr?`<div class="pl"><span>📊 ${i[1]}: berangkat <b>${wib(x.d)}</b></span><span>tiba ${wib(x.a)}</span></div>`:""}).join("")}<a class="go" href="${esc(S.cfg.travelUrl)}" target="_blank" rel="noopener">✈️ Terbang ke ${C[c][0]}</a></div>`}).join("")}
 function walk(o,cb){if(Array.isArray(o))o.forEach(x=>walk(x,cb));else if(o&&typeof o==="object"){cb(o);Object.values(o).forEach(v=>walk(v,cb))}}
 async function getJ(u){const r=await fetch(u);return r.json()}
-async function sync(){const k=S.cfg.key.trim();if(!k)return say("Isi API key dulu di tab Setelan.",1);
+async function sync(){const k=S.cfg.key.trim();if(!k)return say("Isi API key dulu di tab Setelan.",1);say("Menyinkronkan…");
  const map={},er=[],dbg=[],idn={};let ok=0;
  try{const t=await getJ("https://api.torn.com/torn/?selections=items&key="+encodeURIComponent(k));if(t.items)for(const[id,v]of Object.entries(t.items))idn[id]=v.name}catch(e){}
  for(const ln of S.cfg.urls.split("\n").map(s=>s.trim()).filter(s=>s&&s[0]!=="#")){
@@ -108,18 +118,29 @@ async function sync(){const k=S.cfg.key.trim();if(!k)return say("Isi API key dul
   catch(e){er.push("Gagal ("+e.message+"). Cek URL / izin browser (CORS).")}}
  if(ok){I.forEach(i=>{const q=map[L(i[1])]||0;S.qty[i[1]]=q;if(q>0)S.chk[i[1]]=true;else if(S.cfg.unchk)S.chk[i[1]]=false});save();go()}
  say((ok?"Sinkron selesai: "+ok+" sumber, "+I.filter(i=>S.qty[i[1]]>0).length+" plushie/flower ditemukan. Nama item terbaca: "+Object.keys(idn).length+" di katalog.":"Sinkron gagal.")+"\n"+dbg.join("\n")+(er.length?"\n"+er.join("\n"):""),er.length&&!ok)}
-async function stock(){try{const j=await getJ(S.cfg.stockUrl),s={};
+const totEv=()=>Object.values(S.ev).reduce((x,a)=>x+a.length,0);
+function stat(m){$("as").textContent=(S.cfg.auto?"Auto ON tiap "+S.cfg.poll+" mnt":"Auto OFF")+" · "+(m||"terakhir "+new Date().toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta",hour12:false})+" WIB")+" · restock tercatat: "+totEv()}
+async function fetchStock(q){try{const j=await getJ(S.cfg.stockUrl),s={};
  walk(j,o=>{if(typeof o.name==="string"&&(o.quantity!=null||o.stock!=null))s[L(o.name)]={q:Number(o.quantity??o.stock),c:Number(o.cost??o.price)||0}});
- if(!Object.keys(s).length)return say("Tidak ada data stock di respons URL tersebut.",1);S.stk=s;save();go();say("Stock diperbarui: "+Object.keys(s).length+" item.")}
- catch(e){say("Gagal ambil stock ("+e.message+"). Cek URL / izin browser (CORS).",1)}}
-function settings(){["key","urls","stockUrl","travelUrl","tick","buf"].forEach(i=>{$(i).value=S.cfg[i];$(i).oninput=()=>{S.cfg[i]=["tick","buf"].includes(i)?Math.max(0,+$(i).value||0):$(i).value;save()}});
+ if(!Object.keys(s).length){if(!q)say("Tidak ada data stock di respons URL tersebut.",1);return stat("tidak ada data stock")}
+ const now=Date.now(),pt=S.stkT||0;let rs=0;
+ if(pt&&now-pt<=Math.max(6,S.cfg.poll*3)*6e4)for(const n in s){const o=S.stk[n];if(!o)continue;if(s[n].q-o.q>=Math.max(10,o.q*0.2)){const t=Math.round((pt+now)/2),a=S.ev[n]||(S.ev[n]=[]);if(!a.length||t-a[a.length-1]>3*6e4){a.push(t);if(a.length>30)a.shift();rs++}}}
+ S.stk=s;S.stkT=now;save();if(tab!=="S")go();
+ if(!q)say("Stock diperbarui: "+Object.keys(s).length+" item.");stat(rs?"restock baru terdeteksi: "+rs:"")}
+ catch(e){if(!q)say("Gagal ambil stock ("+e.message+"). Cek URL / izin browser (CORS).",1);stat("gagal: "+e.message)}}
+let tm=null,wl=null;
+async function wake(){try{if(S.cfg.auto&&"wakeLock"in navigator&&!wl){wl=await navigator.wakeLock.request("screen");wl.onrelease=()=>{wl=null}}}catch(e){}}
+function setAuto(){clearInterval(tm);tm=null;$("au").textContent="⏱ Auto: "+(S.cfg.auto?"ON":"OFF");
+ if(S.cfg.auto){fetchStock(true);tm=setInterval(()=>fetchStock(true),Math.max(1,S.cfg.poll)*6e4);wake()}else{if(wl){wl.release();wl=null}stat()}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.cfg.auto){wake();fetchStock(true)}});
+function settings(){["key","urls","stockUrl","travelUrl","tick","buf","poll"].forEach(i=>{$(i).value=S.cfg[i];$(i).oninput=()=>{S.cfg[i]=["tick","buf","poll"].includes(i)?Math.max(i==="poll"?1:0,+$(i).value||0):$(i).value;save();if(i==="poll")setAuto()}});
  $("unchk").checked=S.cfg.unchk;$("unchk").onchange=()=>{S.cfg.unchk=$("unchk").checked;save()};
  $("mode").value=S.cfg.mode;$("mode").onchange=()=>{S.cfg.mode=$("mode").value;save();go()};
  $("mins").innerHTML=Object.keys(C).filter(c=>c!=="city").map(c=>`<div><span class="lbl">${C[c][1]} ${C[c][0]}</span><input type="number" min="1" data-c="${c}" value="${mins(c)}"></div>`).join("");
  $("mins").querySelectorAll("input").forEach(e=>e.oninput=()=>{S.cfg.mins[e.dataset.c]=+e.value||C[e.dataset.c][2];save()})}
-$("q").oninput=list;$("sy").onclick=sync;$("sk").onclick=stock;
+$("mm").onclick=()=>setMin(!$("msg").hidden);$("mc").onclick=()=>{$("mbox").hidden=true};$("q").oninput=list;$("sy").onclick=sync;$("sk").onclick=()=>fetchStock(false);$("au").onclick=()=>{S.cfg.auto=!S.cfg.auto;save();setAuto()};$("clr").onclick=()=>{if(confirm("Hapus riwayat restock?")){S.ev={};save();go();stat()}};
 $("defs").onclick=()=>{const k=S.cfg.key;S.cfg=JSON.parse(JSON.stringify(DEF));S.cfg.key=k;save();settings()};
 $("rst").onclick=()=>{if(confirm("Hapus semua centang?")){S.chk={};save();go()}};
-settings();go();setInterval(tickCd,1000);setInterval(()=>{if(tab==="T")travel()},20000);
+settings();go();setAuto();setInterval(tickCd,1000);setInterval(()=>{if(tab==="T")travel()},20000);
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script></body></html>
