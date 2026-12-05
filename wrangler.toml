@@ -1,0 +1,16 @@
+name = "torn-tracker-worker"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[triggers]
+# Berjalan tiap 2 menit (720x/hari) agar aman di bawah batas 1.000 KV write/hari paket gratis
+crons = ["*/2 * * * *"]
+
+[vars]
+YATA_URL = "https://yata.yt/api/v1/travel/export/"
+# PROM_URL = "https://..."
+
+# Buat KV Namespace bernama TORN_KV di Dashboard Cloudflare lalu isi ID-nya:
+[[kv_namespaces]]
+binding = "TORN_KV"
+id = "GANTI_DENGAN_KV_NAMESPACE_ID"
