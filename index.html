@@ -29,7 +29,7 @@ textarea{min-height:80px}#q{flex:1;min-width:170px}
 body.mobile .grid{grid-template-columns:1fr;gap:10px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:8px;transition:.2s}
 .card:hover{transform:translateY(-2px);border-color:var(--ac)}.card.done{background:linear-gradient(160deg,#143d36,var(--card));border-color:var(--ok)}
-.emo{height:48px;display:flex;align-items:center}.emo img.ico{width:46px;height:46px;object-fit:contain;border-radius:10px;background:#12162a;padding:3px;border:1px solid var(--bd)}.emo .fb{font-size:38px;line-height:1}.ico-sm{width:16px;height:16px;object-fit:contain;vertical-align:middle;margin-right:3px}
+.emo{height:48px;display:flex;align-items:center}.emo img.ico{width:46px;height:46px;object-fit:contain;border-radius:10px;background:#12162a;padding:3px;border:1px solid var(--bd)}.emo .fb{font-size:38px;line-height:1}
 .nm{font-weight:700;font-size:17px}.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--mut);font-size:12.5px}
 .tag{background:var(--c2);border-radius:8px;padding:3px 8px;color:var(--tx)}.tag.q{background:#3b2f7a}.tag.s{background:#0f4a52}.tag.sz{background:#4a2030;color:#ffb3c0}.tag.src{background:#233159;color:#a9c1ff;font-size:11px}
 .btn{margin-top:auto;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--c2);color:var(--tx);font-weight:600;cursor:pointer;font-size:14px}
@@ -127,44 +127,43 @@ try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
 S.cfg=Object.assign({},DEF,S.cfg);
 if(/selections=inventory&key=\{KEY\}/.test(S.cfg.urls.replace(/^#.*$/gm,""))&&!S.cfg.urls.includes("/v2/user/inventory"))S.cfg.urls=DEF.urls;
 S.cfg.mins=Object.assign({},S.cfg.mins);S.cfg.prof=Object.assign({},S.cfg.prof);
-const TRACK_SET=new Set(I.map(i=>L(i[1])));
-S.ev=S.ev||{};S.zero=S.zero||{};S.track=S.track||{};S.hist=S.hist||{};S.summary=S.summary||{};S.logs=Array.isArray(S.logs)?S.logs:[];S.provInfo=S.provInfo||{};
+S.ev=S.ev||{};S.zero=S.zero||{};S.track=S.track||{};S.hist=S.hist||{};S.logs=Array.isArray(S.logs)?S.logs:[];S.provInfo=S.provInfo||{};
 let tab="P",filt="Semua",nextAutoAt=0;
 
 const TR={
  id:{
-  syncBtn:"🔄 Sinkron Inventaris",stockBtn:"📦 Ambil Stok",autoOn:"⏱ Otomatis: AKTIF (45–60d)",autoOff:"⏱ Otomatis: NONAKTIF",
+  syncBtn:"🔄 Sinkron Inventory",stockBtn:"📦 Ambil Stock",autoOn:"⏱ Auto: ON (45–60d)",autoOff:"⏱ Auto: OFF",
   tabs:{P:"Plushie",F:"Flower",T:"Travel",S:"Setelan"},all:"Semua",search:"🔍 Cari item / negara...",
   haveBtn:"✔ Sudah punya",markBtn:"Tandai punya",empty:"Tidak ada hasil.",
   cntP:" plushie",cntF:" flower",full:" 🎉 set lengkap",
   clk:"Jam: WIB (GMT+7)",prov:"Provider Stock (YATA / Prometheus)",fly:"Status Penerbangan",
   trvNote:"Estimasi keberangkatan menargetkan tiba saat stok sudah terisi & minimal masih tersisa ~50% (berdasarkan catatan restock, setengah stok, dan habis dari YATA & Prometheus).",
-  lblKey:"Kunci API Torn (disimpan hanya di peramban ini)",
-  lblUrls:"URL sinkronisasi inventaris — satu per baris, pakai {KEY}. Awali # untuk menonaktifkan.",
-  lblProvMode:"Penyedia Stok (khusus YATA & Prometheus)",lblProxy:"Proksi Localhost (/api/proxy)",
-  lblYata:"URL Stok YATA",lblProm:"URL Penyedia Stok Prometheus (pakai {KEY} jika butuh kunci API)",
+  lblKey:"API key Torn (disimpan hanya di browser ini)",
+  lblUrls:"URL sinkron inventory — satu per baris, pakai {KEY}. Awali # untuk menonaktifkan.",
+  lblProvMode:"Provider Stock (khusus YATA & Prometheus)",lblProxy:"Proxy Localhost (/api/proxy)",
+  lblYata:"URL YATA Stock",lblProm:"URL Provider Prometheus Stock (pakai {KEY} jika butuh API key)",
   lblTrvUrl:"URL halaman travel Torn (dipakai tombol Terbang)",
-  lblTick:"Interval tick restock Bits 'n' Bobs / cadangan (menit)",lblBuf:"Jeda aman setelah restock (menit)",
-  autoNote:"Mode Otomatis mengambil data restock YATA/Prometheus secara acak setiap 45–60 detik agar aman dari batas API.",
+  lblTick:"Interval tick restock Bits 'n' Bobs / fallback (menit)",lblBuf:"Jeda aman setelah restock (menit)",
+  autoNote:"Mode Auto mengambil restock YATA/Prometheus secara acak setiap 45–60 detik agar aman dari limit API.",
   lblUnchk:"Sinkron juga menghapus centang jika jumlahnya 0",
   lblMins:"Waktu terbang standard (menit, bisa diubah)",
   lblProf:"Siklus restock per plushie (menit)",
   lblProfNote:"Kiri: lama stok kosong sebelum restock. Kanan: lama stok habis terjual setelah restock.",
-  lblLogTitle:"Catatan Restock Otomatis (.txt)",
+  lblLogTitle:"Catatan Auto Restock (.txt)",
   dlLog:"📥 Unduh Log (.txt)",ldLog:"📂 Muat Log (.txt)",clrLog:"🗑️ Reset Log",
   defs:"Kembalikan setelan awal",clr:"Hapus riwayat siklus",rst:"Hapus semua centang",
-  flyTo:"✈️ Terbang ke ",flyingTo:"✈️ Sedang ke ",returnTorn:"✈️ Kembali ke Torn",landedAt:"📍 Sedang di ",bitsShop:"🏪 Buka Bits 'n' Bobs",
-  avgRestock:"Rata-rata jeda restock",avgSell:"Rata-rata waktu habis",nextRestock:"Perkiraan restock berikutnya",
+  flyTo:"✈️ Terbang ke ",flyingTo:"✈️ Sedang terbang ke area ini",bitsShop:"🏪 Buka Bits 'n' Bobs",
+  avgRestock:"Average restock time",avgSell:"Average time to sell out",nextRestock:"Next restock might happen",
   depart:"berangkat",arrive:"tiba",oneWay:"sekali jalan",nowArr:"tiba jika terbang skrg",
-  stockAvail:"Stok ",stockOut:"Habis (0)",haveQty:"Punya ×",noData:"Belum ada data (klik Ambil Stok)",
+  stockAvail:"Stock ",stockOut:"Habis (0)",haveQty:"Punya ×",noData:"Belum ada data (klik Ambil Stock)",
   noFlight:"Di Torn City (tidak sedang terbang)",flyingStat:"Sedang terbang ke ",
   bitsInfo:"Restock toko kota tiap tick ",
   advNow:(arr,rem)=>`🟢 Terbang sekarang! Tiba ${arr} WIB (estimasi stok masih ada ~${rem} mnt, ≥50% aman)`,
   advWarn:(q,arr)=>`⚠️ Stok ada (${q}), tapi berisiko turun di bawah 50% sebelum tiba (${arr} WIB)`,
   advReady:(q)=>`🟢 Stok tersedia (${q}) · siap terbang`,
-  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b>',
+  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkron status &amp; inventory via <b>Torn City API</b>',
   confirmAgain:"Klik lagi untuk konfirmasi",
-  needKey:"Isi kunci API terlebih dahulu di tab Setelan.",syncing:"Menyinkronkan inventaris & status terbang…",
+  needKey:"Isi API key dulu di tab Setelan.",syncing:"Menyinkronkan inventory & status terbang…",
   noProvUrl:"URL YATA/Prometheus belum diisi di Setelan.",
   logEmpty:"Belum ada catatan restock."
  },
@@ -189,7 +188,7 @@ const TR={
   lblLogTitle:"Auto Restock Log (.txt)",
   dlLog:"📥 Download Log (.txt)",ldLog:"📂 Load Log (.txt)",clrLog:"🗑️ Reset Log",
   defs:"Reset default settings",clr:"Clear cycle history",rst:"Clear all checkmarks",
-  flyTo:"✈️ Fly to ",flyingTo:"✈️ Flying to ",returnTorn:"✈️ Returning to Torn",landedAt:"📍 Currently in ",bitsShop:"🏪 Open Bits 'n' Bobs",
+  flyTo:"✈️ Fly to ",flyingTo:"✈️ Currently flying to this area",bitsShop:"🏪 Open Bits 'n' Bobs",
   avgRestock:"Average restock time",avgSell:"Average time to sell out",nextRestock:"Next restock might happen",
   depart:"depart",arrive:"arrive",oneWay:"one way",nowArr:"arrive if flying now",
   stockAvail:"Stock ",stockOut:"Sold out (0)",haveQty:"Owned ×",noData:"No data yet (click Fetch Stock)",
@@ -261,13 +260,8 @@ const PROF={"camel plushie":{w:14,s:39},"panda plushie":{w:15,s:37},"lion plushi
 
 function cyc(n){const k=L(n),p=PROF[k];if(!p)return null;const o=Object.assign({},p,S.cfg.prof[k]||{}),ev=S.ev[k]||[],le=ev.length?ev[ev.length-1]:0,a=Math.max(o.a||0,le);return{w:o.w,s:o.s,C:(o.w+o.s)*6e4,a,obs:le>=(o.a||0)&&le>0}}
 function histAvg(n){
- const k=L(n),hs=S.hist[k]||[],sm=S.summary[k];
+ const k=L(n),hs=S.hist[k]||[];
  let hSum=0,hN=0,sSum=0,sN=0;
- if(sm){
-  const hn=sm.halfN||sm.count||0,sn=sm.sellN||sm.count||0;
-  if(sm.avgHalfMs>6e4&&hn){hSum+=sm.avgHalfMs*hn;hN+=hn}
-  if(sm.avgSellMs>6e4&&sn){sSum+=sm.avgSellMs*sn;sN+=sn}
- }
  for(const h of hs){
   if(h.halfMs>6e4&&h.halfMs<180*6e4){hSum+=h.halfMs;hN++}
   if(h.sellMs>6e4&&h.sellMs<240*6e4){sSum+=h.sellMs;sN++}
@@ -315,20 +309,17 @@ function nextDep(c,n){
  return{d:dep,a:arr,nextR,f,fm,avgRestockMs:restockMs,avgSellMs:sellMs,avgHalfMs:halfMs,srcTag,live,p,q};
 }
 
-function matchDest(dest,c){
- const d=L(dest||""),cName=L(C[c][0]);
- return d===cName||(c==="uni"&&d.includes("kingdom"))||(c==="uae"&&d.includes("emirates"))||(c==="cay"&&d.includes("cayman"));
+function isFlyingTo(c){
+ const tv=S.travel;
+ if(!tv||!tv.arr||tv.arr<=Date.now())return null;
+ const dest=L(tv.dest||""),cName=L(C[c][0]);
+ if(dest===cName||(c==="uni"&&dest.includes("kingdom"))||(c==="uae"&&dest.includes("emirates"))||(c==="cay"&&dest.includes("cayman")))return tv;
+ return null;
 }
+
 function travelBtn(c){
- const tv=S.travel,now=Date.now();
- if(tv){
-  if(tv.arr>now){
-   if(L(tv.dest)==="torn")return`<a class="go flying" href="${esc(S.cfg.travelUrl)}" target="_blank" rel="noopener">${t("returnTorn")} (<span class="cd-trv" data-t="${tv.arr}"></span>)</a>`;
-   if(matchDest(tv.dest,c))return`<a class="go flying" href="${esc(S.cfg.travelUrl)}" target="_blank" rel="noopener">${t("flyingTo")}${C[c][0]} (<span class="cd-trv" data-t="${tv.arr}"></span>)</a>`;
-  }else if(tv.dest&&L(tv.dest)!=="torn"&&matchDest(tv.dest,c)){
-   return`<a class="go flying" href="${esc(S.cfg.travelUrl)}" target="_blank" rel="noopener">${t("landedAt")}${C[c][0]}</a>`;
-  }
- }
+ const act=isFlyingTo(c);
+ if(act)return`<a class="go flying" href="${esc(S.cfg.travelUrl)}" target="_blank" rel="noopener">${t("flyingTo")} (<span class="cd-trv" data-t="${act.arr}"></span>)</a>`;
  return`<a class="go" href="${esc(S.cfg.travelUrl)}" target="_blank" rel="noopener">${t("flyTo")}${C[c][0]}</a>`;
 }
 
@@ -341,9 +332,8 @@ function fly(c,n){
  if(c==="city")return bitsFly();
  const x=nextDep(c,n);
  const adv=x.live?`<div class="adv ${x.live.warn?"warn":""}">${x.live.msg}</div>`:"";
- const mLbl=S.cfg.lang==="en"?" min":" mnt";
- const arTxt=x.avgRestockMs?Math.round(x.avgRestockMs/6e4)+mLbl:"-";
- const asTxt=x.avgSellMs?Math.round(x.avgSellMs/6e4)+mLbl:"-";
+ const arTxt=x.avgRestockMs?Math.round(x.avgRestockMs/6e4)+" mnt":"-";
+ const asTxt=x.avgSellMs?Math.round(x.avgSellMs/6e4)+" mnt":"-";
  const rstat=`<div class="rstat"><div><b>${t("avgRestock")}:</b> ${arTxt}</div><div><b>${t("avgSell")}:</b> ${asTxt}</div><div><b>${t("nextRestock")}:</b> ${wib(x.nextR)} WIB <b class="cd" data-d="${x.nextR}"></b></div></div>`;
  return`${adv}<div class="row">✈️ ${dur(x.f)} · ${t("depart")} <b>${wib(x.d)}</b> WIB <b class="cd" data-d="${x.d}"></b> (${t("arrive")} ${wib(x.a)})</div>${rstat}${travelBtn(c)}`;
 }
@@ -353,7 +343,7 @@ function tickCd(){
  document.querySelectorAll(".cd").forEach(e=>{
   const r=Math.round((+e.dataset.d-now)/1000);
   if(r<0){st=true;return}
-  e.textContent=r===0?(S.cfg.lang==="en"?"· now!":"· sekarang!"):"· "+Math.floor(r/60)+":"+String(r%60).padStart(2,"0");
+  e.textContent=r===0?"· now!":"· "+Math.floor(r/60)+":"+String(r%60).padStart(2,"0");
  });
  document.querySelectorAll(".cd-trv").forEach(e=>{
   const r=Math.max(0,Math.round((+e.dataset.t-now)/1000));
@@ -379,7 +369,7 @@ function list(){
  const q=$("q").value.toLowerCase(),all=I.filter(i=>i[0]===tab),allLbl=t("all");
  const v=all.filter(i=>(filt===allLbl||C[i[3]][0]===filt)&&(i[1]+C[i[3]][0]).toLowerCase().includes(q));
  $("grid").innerHTML=v.map(i=>`<div class="card ${S.chk[i[1]]?"done":""}">${iconHtml(i)}<div class="nm">${i[1]}</div>
- <div class="row">${C[i[3]][1]} <span class="tag">${C[i[3]][0]}</span>${i[3]==="city"?" <span class=\"tag\">🏪 Bits 'n' Bobs</span>":""}</div><div class="row">${badges(i[1])}</div>${fly(i[3],i[1])}
+ <div class="row">${C[i[3]][1]} <span class="tag">${C[i[3]][0]}</span> ${i[3]==="city"?"🏪 Bits 'n' Bobs":"🏪 "+C[i[3]][0]}</div><div class="row">${badges(i[1])}</div>${fly(i[3],i[1])}
  <button class="btn" data-n="${i[1]}">${S.chk[i[1]]?t("haveBtn"):t("markBtn")}</button></div>`).join("")||`<p class="note">${t("empty")}</p>`;
  $("grid").querySelectorAll(".btn").forEach(b=>b.onclick=()=>{S.chk[b.dataset.n]=!S.chk[b.dataset.n];save();list()});
  tickCd();
@@ -394,13 +384,13 @@ function travel(){
  const pList=Object.entries(S.provInfo||{}).map(([k,v])=>`${k}: ${v.ok?"OK ("+v.n+(v.u?", "+ageTxt(v.u):"")+")":"Err"}`).join(" · ");
  $("provStat").textContent=pList||t("noData");
  const tv=S.travel;
- $("flyStat").innerHTML=(tv&&tv.arr>now)?(L(tv.dest)==="torn"?`${t("returnTorn")} (<span class="cd-trv" data-t="${tv.arr}"></span>)`:`${t("flyingStat")}<b>${tv.dest}</b> (<span class="cd-trv" data-t="${tv.arr}"></span>)`):(tv&&tv.dest&&L(tv.dest)!=="torn"?`${t("landedAt")}<b>${tv.dest}</b>`:t("noFlight"));
+ $("flyStat").innerHTML=(tv&&tv.arr>now)?`${t("flyingStat")}<b>${tv.dest}</b> (<span class="cd-trv" data-t="${tv.arr}"></span>)`:t("noFlight");
 
  const bitsCard=`<div class="card"><div class="nm">🏙️ Bits 'n' Bobs (Torn City)</div><div class="row">🏪 ${t("bitsInfo")}<b>${S.cfg.tick}m</b></div><div class="pl"><span><b>${t("nextRestock")}</b></span><span>${wib(Math.ceil(now/tk)*tk)} WIB <b class="cd" data-d="${Math.ceil(now/tk)*tk}"></b></span></div><a class="go" href="https://www.torn.com/shops.php?step=bitsnbobs" target="_blank" rel="noopener">${t("bitsShop")}</a></div>`;
 
  $("tg").innerHTML=bitsCard+Object.keys(C).filter(c=>c!=="city").map(c=>{
   const f=mins(c)*m,fm=f*6e4;
-  const its=I.filter(i=>i[3]===c).map(i=>{const s=S.stk[L(i[1])];const st=s?(s.q>0?` · ${s.q.toLocaleString()}`:" · 0"):"";const tg=s&&s.src?` [${s.src[0]}]`:"";return`<span class="tag ${S.chk[i[1]]?"q":s&&s.q===0?"sz":""}"><img class="ico-sm" src="https://www.torn.com/images/items/${i[4]}/small.png" alt="" onerror="this.style.display='none'">${i[1]}${st}${tg}</span>`}).join(" ");
+  const its=I.filter(i=>i[3]===c).map(i=>{const s=S.stk[L(i[1])];const st=s?(s.q>0?` · ${s.q.toLocaleString()}`:" · 0"):"";const tg=s&&s.src?` [${s.src[0]}]`:"";return`<span class="tag ${S.chk[i[1]]?"q":s&&s.q===0?"sz":""}">${i[2]} ${i[1]}${st}${tg}</span>`}).join(" ");
   const recs=I.filter(i=>i[3]===c).map(i=>{const x=nextDep(c,i[1]);const ar=x.avgRestockMs?Math.round(x.avgRestockMs/6e4)+"m":"-";const as=x.avgSellMs?Math.round(x.avgSellMs/6e4)+"m":"-";return`<div class="pl"><span>📊 ${i[1]} (${ar}/${as}): ${t("depart")} <b>${wib(x.d)}</b> <b class="cd" data-d="${x.d}"></b></span><span>${t("arrive")} ${wib(x.a)}</span></div>`}).join("");
   return`<div class="card"><div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">✈️ ${dur(f)} ${t("oneWay")} · ${t("nowArr")}: <b>${wib(now+fm)}</b></div><div class="row">${its}</div>${recs}${travelBtn(c)}</div>`;
  }).join("");
@@ -467,14 +457,13 @@ function parseStock(j,src){
  let maxU=rootTs;
  const extract=(o,cTs)=>{
   const nm=o.name||o.item_name;if(typeof nm!=="string")return;
-  const k=L(nm);if(!TRACK_SET.has(k))return;
   const q=o.quantity??o.stock??o.amount;if(q==null)return;
   const u=normTs(o.update||o.updated||o.last_updated||o.timestamp||cTs);
   if(u>maxU)maxU=u;
   const avgRestock=parseDurMs(o.avg_restock||o.average_restock_time||o.restock_avg||0);
   const avgSell=parseDurMs(o.avg_sellout||o.average_time_to_sell_out||o.sellout_avg||o.sell_out||0);
   const nextRestock=normTs(o.next_restock||o.next_restock_might_happen||o.estimated_restock||0);
-  const prev=out[k];
+  const k=L(nm),prev=out[k];
   if(!prev||u>=prev.u)out[k]={q:Number(q),c:Number(o.cost??o.price)||0,u,src,avgRestock,avgSell,nextRestock};
  };
  const roots=[j.stocks,j.countries,j.data,j].filter(x=>x&&typeof x==="object"&&!Array.isArray(x));
@@ -491,52 +480,12 @@ function parseStock(j,src){
  return{items:out,u:maxU||Date.now()};
 }
 
-function parseSummaryLines(lines){
- for(const raw of lines){
-  const ln=raw.trim();if(!ln.startsWith("[SUMMARY]"))continue;
-  const parts=ln.replace("[SUMMARY]","").split("|").map(x=>x.trim());
-  const item=L(parts[0]||"");if(!TRACK_SET.has(item))continue;
-  const cnt=Number((ln.match(/count=(\d+)/)||[])[1]||0);
-  const pn=Number((ln.match(/pn=(\d+)/)||[])[1]||cnt);
-  const hn=Number((ln.match(/hn=(\d+)/)||[])[1]||cnt);
-  const sn=Number((ln.match(/sn=(\d+)/)||[])[1]||cnt);
-  const pk=Number((ln.match(/avg_peak=([\d.]+)/)||[])[1]||0);
-  const hf=Number((ln.match(/avg_half=([\d.]+)m/)||[])[1]||0);
-  const sl=Number((ln.match(/avg_sell=([\d.]+)m/)||[])[1]||0);
-  S.summary[item]={count:cnt,peakN:pn,halfN:hn,sellN:sn,avgPeak:pk,avgHalfMs:hf*6e4,avgSellMs:sl*6e4};
- }
-}
-function compactBrowserLogs(){
- const raw=S.logs.filter(l=>!l.startsWith("[SUMMARY]")&&!l.startsWith("# Auto-summary"));
- parseSummaryLines(S.logs);
- const map={};
- for(const[k,v]of Object.entries(S.summary)){
-  const pn=v.peakN||v.count||0,hn=v.halfN||v.count||0,sn=v.sellN||v.count||0;
-  map[k]={count:v.count||0,pkSum:(v.avgPeak||0)*pn,pkN:v.avgPeak?pn:0,hfSum:(v.avgHalfMs/6e4)*hn,hfN:v.avgHalfMs?hn:0,slSum:(v.avgSellMs/6e4)*sn,slN:v.avgSellMs?sn:0};
- }
- for(const ln of raw){
-  const p=ln.split("|").map(x=>x.trim());if(p.length<4)continue;
-  const k=L(p[2]),ev=p[3].toUpperCase(),st=map[k]||(map[k]={count:0,pkSum:0,pkN:0,hfSum:0,hfN:0,slSum:0,slN:0});
-  if(ev==="RESTOCK"){st.count++;const pk=Number((ln.match(/peak=(\d+)/)||[])[1]||0);if(pk){st.pkSum+=pk;st.pkN++}}
-  else if(ev==="HALF_50%"){const el=Number((ln.match(/elapsed=([\d.]+)m/)||[])[1]||0);if(el>=1&&el<=180){st.hfSum+=el;st.hfN++}}
-  else if(ev==="SOLD_OUT"){const sd=Number((ln.match(/sell_dur=([\d.]+)m/)||[])[1]||0);if(sd>=1&&sd<=240){st.slSum+=sd;st.slN++}}
- }
- const out=[`# Auto-summary ${wibFull(Date.now())} WIB`];
- for(const k of Object.keys(map).sort()){
-  const st=map[k],cnt=Math.max(st.count,st.pkN,1);
-  const ap=st.pkN?(st.pkSum/st.pkN).toFixed(1):0,ah=st.hfN?(st.hfSum/st.hfN).toFixed(1):0,asl=st.slN?(st.slSum/st.slN).toFixed(1):0;
-  out.push(`[SUMMARY] ${k} | count=${cnt} | avg_peak=${ap} | pn=${st.pkN} | avg_half=${ah}m | hn=${st.hfN} | avg_sell=${asl}m | sn=${st.slN}`);
- }
- parseSummaryLines(out);
- S.logs=out;
-}
 function appendLogs(lines){
  if(!lines.length)return;
  S.logs.push(...lines);
- if(S.logs.length>800)compactBrowserLogs();
+ if(S.logs.length>1000)S.logs=S.logs.slice(-1000);
  if(isLocal()&&location.protocol.startsWith("http")){
-  fetch("/api/logs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lines,mode:"append"})})
-   .then(r=>r.json()).then(d=>{if(d&&d.compacted){fetch("/api/logs").then(r=>r.json()).then(x=>{if(x&&x.ok&&x.text){S.logs=x.text.split(/\r?\n/).filter(Boolean);parseSummaryLines(S.logs);save();if(tab==="S")renderLogs()}})}}).catch(()=>{});
+  fetch("/api/logs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lines,mode:"append"})}).catch(()=>{});
  }
  if(tab==="S")renderLogs();
 }
@@ -633,7 +582,7 @@ async function fetchStock(q){
   }
   if(newLogs.length)appendLogs(newLogs);
   S.stk=merged;S.stkT=now;save();if(tab!=="S")go();
-  if(!q)say((S.cfg.lang==="en"?"Updated (":"Stok diperbarui (")+notes.join(" + ")+")"+(errs.length?"\n"+errs.join(" | "):""));
+  if(!q)say("Updated ("+notes.join(" + ")+")"+(errs.length?"\n"+errs.join(" | "):""));
   stat(rs?"restock: "+rs:"");
  }finally{inFlightStock=false}
 }
@@ -663,7 +612,7 @@ function settings(){
  $("unchk").checked=S.cfg.unchk;$("unchk").onchange=()=>{S.cfg.unchk=$("unchk").checked;save()};
  $("mode").value=S.cfg.mode;$("mode").onchange=()=>{S.cfg.mode=$("mode").value;save();go()};
  $("mins").innerHTML=Object.keys(C).filter(c=>c!=="city").map(c=>`<div><span class="lbl">${C[c][1]} ${C[c][0]}</span><input type="number" min="1" data-c="${c}" value="${mins(c)}"></div>`).join("");
- $("prof").innerHTML=Object.keys(PROF).map(k=>{const p=Object.assign({},PROF[k],S.cfg.prof[k]||{}),it=I.find(i=>L(i[1])===k);return`<div><span class="lbl"><img class="ico-sm" src="https://www.torn.com/images/items/${it[4]}/small.png" alt="" onerror="this.style.display='none'">${it[1].replace(" Plushie","")}</span><div style="display:flex;gap:6px"><input type="number" min="1" data-k="${k}" data-f="w" value="${p.w}"><input type="number" min="1" data-k="${k}" data-f="s" value="${p.s}"></div></div>`}).join("");
+ $("prof").innerHTML=Object.keys(PROF).map(k=>{const p=Object.assign({},PROF[k],S.cfg.prof[k]||{}),it=I.find(i=>L(i[1])===k);return`<div><span class="lbl">${it[2]} ${it[1].replace(" Plushie","")}</span><div style="display:flex;gap:6px"><input type="number" min="1" data-k="${k}" data-f="w" value="${p.w}"><input type="number" min="1" data-k="${k}" data-f="s" value="${p.s}"></div></div>`}).join("");
  $("prof").querySelectorAll("input").forEach(e=>e.oninput=()=>{const k=e.dataset.k;S.cfg.prof[k]=Object.assign(S.cfg.prof[k]||{},{[e.dataset.f]:Math.max(1,+e.value||1)});save()});
  $("mins").querySelectorAll("input").forEach(e=>e.oninput=()=>{S.cfg.mins[e.dataset.c]=+e.value||C[e.dataset.c][2];save()});
 }
@@ -686,14 +635,14 @@ $("logFile").onchange=async e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  const txt=await f.text();
  const lines=txt.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- S.logs=lines.slice(-1000);parseSummaryLines(S.logs);save();renderLogs();
+ S.logs=lines.slice(-1000);save();renderLogs();
  if(isLocal()&&location.protocol.startsWith("http")){
   fetch("/api/logs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lines:S.logs,mode:"replace"})}).catch(()=>{});
  }
  e.target.value="";
 };
 twoStep($("clrLog"),()=>t("clrLog"),()=>{
- S.logs=[];S.hist={};S.track={};S.summary={};save();renderLogs();
+ S.logs=[];S.hist={};S.track={};save();renderLogs();
  if(isLocal()&&location.protocol.startsWith("http"))fetch("/api/logs",{method:"DELETE"}).catch(()=>{});
 });
 twoStep($("clr"),()=>t("clr"),()=>{S.ev={};S.zero={};S.hist={};S.track={};save();go();stat("cleared")});
@@ -701,7 +650,7 @@ twoStep($("rst"),()=>t("rst"),()=>{S.chk={};save();go()});
 $("defs").onclick=()=>{const k=S.cfg.key,lg=S.cfg.lang,vw=S.cfg.view;S.cfg=JSON.parse(JSON.stringify(DEF));S.cfg.key=k;S.cfg.lang=lg;S.cfg.view=vw;save();settings();applyChrome();go()};
 
 if(isLocal()&&location.protocol.startsWith("http")){
- fetch("/api/logs").then(r=>r.json()).then(d=>{if(d&&d.ok&&d.text){const ls=d.text.split(/\r?\n/).filter(Boolean);parseSummaryLines(ls);if(!S.logs.length){S.logs=ls.slice(-1000)}save();if(tab==="S")renderLogs()}}).catch(()=>{});
+ fetch("/api/logs").then(r=>r.json()).then(d=>{if(d&&d.ok&&d.text&&!S.logs.length){S.logs=d.text.split(/\r?\n/).filter(Boolean).slice(-1000);save();if(tab==="S")renderLogs()}}).catch(()=>{});
 }
 
 settings();applyChrome();go();setAuto();setInterval(tickCd,1000);setInterval(()=>{if(tab==="T")travel()},20000);
