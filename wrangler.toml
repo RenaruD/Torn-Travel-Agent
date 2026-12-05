@@ -8,7 +8,7 @@ crons = ["*/2 * * * *"]
 
 [vars]
 YATA_URL = "https://yata.yt/api/v1/travel/export/"
-# PROM_URL = "https://..."
+PROM_URL = "https://api.prombot.co.uk/api/travel"
 
 # Buat KV Namespace bernama TORN_KV di Dashboard Cloudflare lalu isi ID-nya:
 [[kv_namespaces]]
