@@ -40,7 +40,7 @@ body.mobile .grid{grid-template-columns:1fr;gap:10px}
 .g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}.note{font-size:12px;color:var(--mut)}
 .go{display:block;text-align:center;text-decoration:none;padding:10px;border-radius:12px;background:linear-gradient(90deg,var(--ac),#4aa8ff);color:#fff;font-weight:600;font-size:14px}
 .go.flying{background:linear-gradient(90deg,#169c6d,#2ee59d);color:#052419}
-.cd,.cd-trv{font-variant-numeric:tabular-nums;color:var(--ok)}
+.cd,.cd-trv{font-variant-numeric:tabular-nums;color:var(--ok)}.go.flying .cd-trv{color:#052419}
 .mbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 12px;margin-bottom:12px}.mbox.err{border-color:var(--wr)}.mh{display:flex;align-items:center;gap:8px}.mt{flex:1;min-width:0;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx{width:32px;height:32px;border-radius:99px;border:1px solid var(--bd);background:var(--c2);color:var(--tx);cursor:pointer;font-size:15px;flex:none}.mbox .msg{margin:8px 0 0}
 .adv{font-size:12px;padding:6px 9px;border-radius:9px;background:#132b2f;color:var(--ok);line-height:1.35}.adv.warn{background:#382a14;color:var(--wr)}.adv.wait{background:#242947;color:var(--mut)}
 .rstat{background:#12162a;border:1px solid var(--bd);border-radius:10px;padding:7px 9px;font-size:11.5px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
@@ -121,7 +121,7 @@ const I=[
  ["F","Edelweiss","❄️","swi",272],["F","Cherry Blossom","🌸","jap",277],["F","Peony","🌹","chi",276],
  ["F","Tribulus Omanense","🌵","uae",385],["F","African Violet","💜","sou",282]
 ];
-const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",workerUrl:"",promUrl:"",provMode:"auto",useProxy:"auto",auto:false,prof:{},travelUrl:"https://www.torn.com/page.php?sid=travel",tick:15,buf:3,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
+const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",workerUrl:"",promUrl:"",provMode:"auto",useProxy:"auto",auto:false,prof:{},travelUrl:"https://www.torn.com/page.php?sid=travel",tick:15,buf:5,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
 const LS="torn-tracker-v2",$=i=>document.getElementById(i);
 let S={chk:{},qty:{},stk:{},cfg:{},ev:{},zero:{},track:{},hist:{},logs:[],stkT:0,provInfo:{},travel:null};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
@@ -156,7 +156,7 @@ const TR={
   dlLog:"📥 Unduh Log (.txt)",ldLog:"📂 Muat Log (.txt)",clrLog:"🗑️ Reset Log",
   defs:"Kembalikan setelan awal",clr:"Hapus riwayat siklus",rst:"Hapus semua centang",
   flyTo:"✈️ Terbang ke ",flyingTo:"✈️ Sedang ke ",returnTorn:"✈️ Kembali ke Torn",landedAt:"📍 Sedang di ",bitsShop:"🏪 Buka Bits 'n' Bobs",
-  avgRestock:"Rata-rata jeda restock",avgSell:"Rata-rata waktu habis",nextRestock:"Perkiraan restock berikutnya",
+  avgRestock:"Siklus restock",avgWait:"Jeda stok kosong",avgSell:"Waktu habis",lastRestock:"Restock terakhir",nextRestock:"Perkiraan restock berikutnya",
   depart:"berangkat",arrive:"tiba",oneWay:"sekali jalan",nowArr:"tiba jika terbang skrg",
   stockAvail:"Stok ",stockOut:"Habis (0)",haveQty:"Punya ×",noData:"Belum ada data (klik Ambil Stok)",
   noFlight:"Di Torn City (tidak sedang terbang)",flyingStat:"Sedang terbang ke ",
@@ -164,6 +164,8 @@ const TR={
   advNow:(arr,rem)=>`🟢 Terbang sekarang! Tiba ${arr} WIB (estimasi stok masih ada ~${rem} mnt, ≥50% aman)`,
   advWarn:(q,arr)=>`⚠️ Stok ada (${q}), tapi berisiko turun di bawah 50% sebelum tiba (${arr} WIB)`,
   advReady:(q)=>`🟢 Stok tersedia (${q}) · siap terbang`,
+  advEmpty:(arr)=>`⚠️ Jika terbang sekarang, mendarat saat jeda stok kosong (${arr} WIB)`,
+  calMsg:(cn,m)=>`⏱️ Kalibrasi waktu terbang ${cn}: ${m} mnt (Standard)`,
   footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b>',
   confirmAgain:"Klik lagi untuk konfirmasi",
   needKey:"Isi kunci API terlebih dahulu di tab Setelan.",syncing:"Menyinkronkan inventaris & status terbang…",
@@ -193,7 +195,7 @@ const TR={
   dlLog:"📥 Download Log (.txt)",ldLog:"📂 Load Log (.txt)",clrLog:"🗑️ Reset Log",
   defs:"Reset default settings",clr:"Clear cycle history",rst:"Clear all checkmarks",
   flyTo:"✈️ Fly to ",flyingTo:"✈️ Flying to ",returnTorn:"✈️ Returning to Torn",landedAt:"📍 Currently in ",bitsShop:"🏪 Open Bits 'n' Bobs",
-  avgRestock:"Average restock time",avgSell:"Average time to sell out",nextRestock:"Next restock might happen",
+  avgRestock:"Avg restock cycle",avgWait:"Avg empty wait",avgSell:"Avg sell-out time",lastRestock:"Last restock",nextRestock:"Next restock might happen",
   depart:"depart",arrive:"arrive",oneWay:"one way",nowArr:"arrive if flying now",
   stockAvail:"Stock ",stockOut:"Sold out (0)",haveQty:"Owned ×",noData:"No data yet (click Fetch Stock)",
   noFlight:"In Torn City (not flying)",flyingStat:"Flying to ",
@@ -201,6 +203,8 @@ const TR={
   advNow:(arr,rem)=>`🟢 Fly now! Arrives ${arr} WIB (est. ~${rem} min left, ≥50% safe)`,
   advWarn:(q,arr)=>`⚠️ In stock (${q}), but may drop below 50% before arrival (${arr} WIB)`,
   advReady:(q)=>`🟢 In stock (${q}) · ready to fly`,
+  advEmpty:(arr)=>`⚠️ Flying now lands during empty wait (${arr} WIB)`,
+  calMsg:(cn,m)=>`⏱️ Calibrated ${cn} flight time: ${m} min (Standard)`,
   footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b>',
   confirmAgain:"Click again to confirm",
   needKey:"Please enter your Torn API key in Settings first.",syncing:"Syncing inventory & flight status…",
@@ -261,9 +265,9 @@ function chips(){
 
 const MIN_EV=6;
 const PROF={
- "camel plushie":{w:14,s:39},"panda plushie":{w:15,s:37},"lion plushie":{w:15,s:36},"red fox plushie":{w:14,s:33},
- "monkey plushie":{w:15,s:41,a:Date.UTC(2026,11,5,6,21)},"nessie plushie":{w:16,s:39},"jaguar plushie":{w:15,s:34,a:Date.UTC(2026,11,5,6,18)},
- "stingray plushie":{w:14,s:33,a:Date.UTC(2026,11,5,6,20)},"wolverine plushie":{w:14,s:51,a:Date.UTC(2026,11,5,7,36)},"chamois plushie":{w:15,s:33,a:Date.UTC(2026,11,5,6,24)},
+ "camel plushie":{w:15,s:44},"panda plushie":{w:14,s:36},"lion plushie":{w:15,s:36},"red fox plushie":{w:15,s:39},
+ "monkey plushie":{w:15,s:51,a:Date.UTC(2026,11,5,6,21)},"nessie plushie":{w:16,s:59},"jaguar plushie":{w:15,s:41,a:Date.UTC(2026,11,5,6,18)},
+ "stingray plushie":{w:16,s:42,a:Date.UTC(2026,11,5,6,20)},"wolverine plushie":{w:14,s:53,a:Date.UTC(2026,11,5,7,36)},"chamois plushie":{w:16,s:34,a:Date.UTC(2026,11,5,6,24)},
  "dahlia":{w:15,s:40},"banana orchid":{w:15,s:35},"crocus":{w:15,s:45},"orchid":{w:15,s:35},
  "heather":{w:15,s:38},"ceibo flower":{w:15,s:42},"edelweiss":{w:15,s:35},"cherry blossom":{w:15,s:40},
  "peony":{w:15,s:35},"tribulus omanense":{w:15,s:36},"african violet":{w:15,s:35}
@@ -272,17 +276,19 @@ const PROF={
 function cyc(n){const k=L(n),p=PROF[k];if(!p)return null;const o=Object.assign({},p,S.cfg.prof[k]||{}),ev=S.ev[k]||[],le=ev.length?ev[ev.length-1]:0,a=Math.max(o.a||0,le);return{w:o.w,s:o.s,C:(o.w+o.s)*6e4,a,obs:le>=(o.a||0)&&le>0}}
 function histAvg(n){
  const k=L(n),hs=S.hist[k]||[],sm=S.summary[k];
- let hSum=0,hN=0,sSum=0,sN=0;
+ let hSum=0,hN=0,sSum=0,sN=0,wSum=0,wN=0;
  if(sm){
-  const hn=sm.halfN||sm.count||0,sn=sm.sellN||sm.count||0;
+  const hn=sm.halfN||sm.count||0,sn=sm.sellN||sm.count||0,wn=sm.waitN||0;
   if(sm.avgHalfMs>6e4&&hn){hSum+=sm.avgHalfMs*hn;hN+=hn}
   if(sm.avgSellMs>6e4&&sn){sSum+=sm.avgSellMs*sn;sN+=sn}
+  if(sm.avgWaitMs>6e4&&wn){wSum+=sm.avgWaitMs*wn;wN+=wn}
  }
  for(const h of hs){
   if(h.halfMs>6e4&&h.halfMs<180*6e4){hSum+=h.halfMs;hN++}
   if(h.sellMs>6e4&&h.sellMs<240*6e4){sSum+=h.sellMs;sN++}
+  if(h.waitMs>6e4&&h.waitMs<180*6e4){wSum+=h.waitMs;wN++}
  }
- return{avgHalf:hN?hSum/hN:0,avgSell:sN?sSum/sN:0,hN,sN};
+ return{avgHalf:hN?hSum/hN:0,avgSell:sN?sSum/sN:0,avgWait:wN?wSum/wN:0,hN,sN,wN};
 }
 function stats(n){
  const k=L(n),a=S.ev[k]||[],ha=histAvg(n);
@@ -298,31 +304,45 @@ function nextDep(c,n){
  const k=n?L(n):"",p=n?stats(n):{},q=n?cyc(n):null,s=k?S.stk[k]:null,z=k?S.zero[k]:0,tr=k?S.track[k]:null;
  const sellMs=(s&&s.avgSell)||(p.avgSell)||(q?q.s*6e4:0);
  const halfMs=(p.avgHalf)||(sellMs?sellMs*0.5:0);
- const restockMs=(s&&s.avgRestock)||(p.avg)||(q?q.C:S.cfg.tick*6e4);
- // Safe arrival offset: after restock, targeting <=50% sold (at least buffer, at most halfMs*0.85)
- const safeOff=halfMs?Math.max(bf,Math.min(halfMs*0.8,14*6e4)):bf;
+ const waitMs=(p.avgWait)||(q?q.w*6e4:0);
+ const restockMs=(s&&s.avgRestock)||(p.avg)||(waitMs&&sellMs?waitMs+sellMs:0)||(q?q.C:S.cfg.tick*6e4);
+ const lastObs=Math.max((tr&&tr.restockAt)||0,p.last||0);
+ // Arrival at least 5 minutes after restock, and before ~50% stock runs out
+ const minOff=Math.max(5*6e4,bf),maxOff=halfMs?Math.max(minOff,halfMs*0.85):minOff;
+ const tv=S.travel,flyingHere=Boolean(tv&&tv.arr>now&&matchDest(tv.dest,c)),returning=Boolean(tv&&tv.arr>now&&L(tv.dest)==="torn");
+ const effNow=returning?tv.arr:now;
+ const checkArr=flyingHere?tv.arr:(effNow+fm);
+
+ const findNextR=(anchorTime,targetTime)=>{
+  if(s&&s.nextRestock&&s.nextRestock>targetTime)return{r:s.nextRestock,tag:"provider"};
+  if(s&&s.q===0&&z&&waitMs&&now-z<=waitMs*2.5){const r0=z+waitMs,kS=Math.max(0,Math.ceil((targetTime-r0)/restockMs));return{r:r0+kS*restockMs,tag:"zero"}}
+  if(p.ok&&p.last&&now-p.last<=10*restockMs){const kS=Math.max(1,Math.ceil((targetTime-p.last)/restockMs));return{r:p.last+kS*restockMs,tag:"hist"}}
+  if(q&&q.a&&now-q.a<=24*q.C){const kS=Math.max(0,Math.ceil((targetTime-q.a)/q.C));return{r:q.a+kS*q.C,tag:"prof"}}
+  const tk=S.cfg.tick*6e4;return{r:Math.ceil(targetTime/tk)*tk,tag:"tick"};
+ };
+ const dispRes=findNextR(now,now);
+ const flyRes=findNextR(effNow,effNow+fm-maxOff);
+ let nextR=dispRes.r,flyR=flyRes.r,srcTag=flyRes.tag;
+ if(flyR+maxOff<effNow+fm){const kEx=Math.ceil((effNow+fm-(flyR+maxOff))/restockMs);flyR+=kEx*restockMs}
+ const idealArr=flyR+minOff;
+ const arr=idealArr>=effNow+fm?idealArr:(effNow+fm),dep=Math.max(effNow,arr-fm);
 
  let live=null;
  if(s&&s.q>0){
-  const lastR=(tr&&tr.restockAt&&now-tr.restockAt<=Math.max(sellMs*1.5,60*6e4))?tr.restockAt:(p.last&&now-p.last<=Math.max(sellMs*1.5,60*6e4)?p.last:(s.u&&sellMs&&now-s.u<=sellMs?s.u-sellMs*0.3:0));
-  if(lastR&&halfMs){
-   const halfAt=lastR+halfMs,remHalf=halfAt-now;
-   if(remHalf>fm)live={ok:true,msg:t("advNow")(wib(now+fm),Math.round((remHalf-fm)/6e4))};
-   else if(lastR+(sellMs||halfMs*2)-now>fm)live={ok:false,warn:true,msg:t("advWarn")(s.q.toLocaleString(),wib(now+fm))};
+  const curR=(tr&&tr.restockAt&&now-tr.restockAt<=Math.max(sellMs*1.5,60*6e4))?tr.restockAt:(p.last&&now-p.last<=Math.max(sellMs*1.5,60*6e4)?p.last:(s.u&&sellMs&&now-s.u<=sellMs?s.u-sellMs*0.3:0));
+  if(curR&&halfMs){
+   const halfAt=curR+halfMs,sellAt=curR+(sellMs||halfMs*2);
+   if(halfAt>checkArr)live={ok:true,msg:t("advNow")(wib(checkArr),Math.round((halfAt-checkArr)/6e4))};
+   else if(sellAt>checkArr)live={ok:false,warn:true,msg:t("advWarn")(s.q.toLocaleString(),wib(checkArr))};
+   else if(nextR>checkArr)live={ok:false,warn:true,msg:t("advEmpty")(wib(checkArr))};
   }else{
    live={ok:true,msg:t("advReady")(s.q.toLocaleString())};
   }
+ }else if(s&&s.q===0&&checkArr<nextR){
+  live={ok:false,warn:true,msg:t("advEmpty")(wib(checkArr))};
  }
 
- let nextR=0,srcTag="";
- if(s&&s.nextRestock&&s.nextRestock>now){nextR=s.nextRestock;srcTag="provider"}
- else if(s&&s.q===0&&z&&q&&now-z<=q.w*2*6e4){const r0=z+q.w*6e4,kS=Math.max(0,Math.ceil((now+fm-safeOff-r0)/restockMs));nextR=r0+kS*restockMs;srcTag="zero"}
- else if(p.ok&&p.last&&now-p.last<=10*restockMs){const kS=Math.max(1,Math.ceil((now+fm-safeOff-p.last)/restockMs));nextR=p.last+kS*restockMs;srcTag="hist"}
- else if(q&&q.a&&now-q.a<=24*q.C){const kS=Math.max(0,Math.ceil((now+fm-safeOff-q.a)/q.C));nextR=q.a+kS*q.C;srcTag="prof"}
- else{const tk=S.cfg.tick*6e4;nextR=Math.ceil((now+fm-safeOff)/tk)*tk;srcTag="tick"}
-
- const arr=nextR+safeOff,dep=arr-fm;
- return{d:dep,a:arr,nextR,f,fm,avgRestockMs:restockMs,avgSellMs:sellMs,avgHalfMs:halfMs,srcTag,live,p,q};
+ return{d:dep,a:arr,nextR,f,fm,avgRestockMs:restockMs,avgWaitMs:waitMs,avgSellMs:sellMs,avgHalfMs:halfMs,lastR:lastObs,srcTag,live,p,q};
 }
 
 function matchDest(dest,c){
@@ -353,8 +373,10 @@ function fly(c,n){
  const adv=x.live?`<div class="adv ${x.live.warn?"warn":""}">${x.live.msg}</div>`:"";
  const mLbl=S.cfg.lang==="en"?" min":" mnt";
  const arTxt=x.avgRestockMs?Math.round(x.avgRestockMs/6e4)+mLbl:"-";
+ const awTxt=x.avgWaitMs?Math.round(x.avgWaitMs/6e4)+mLbl:"-";
  const asTxt=x.avgSellMs?Math.round(x.avgSellMs/6e4)+mLbl:"-";
- const rstat=`<div class="rstat"><div><b>${t("avgRestock")}:</b> ${arTxt}</div><div><b>${t("avgSell")}:</b> ${asTxt}</div><div><b>${t("nextRestock")}:</b> ${wib(x.nextR)} WIB <b class="cd" data-d="${x.nextR}"></b></div></div>`;
+ const lrTxt=x.lastR?`${wib(x.lastR)} WIB · ${ageTxt(x.lastR)}`:"-";
+ const rstat=`<div class="rstat"><div><b>${t("avgRestock")}:</b> ${arTxt} · <b>${t("avgWait")}:</b> ${awTxt}</div><div><b>${t("avgSell")}:</b> ${asTxt} · <b>${t("lastRestock")}:</b> ${lrTxt}</div><div><b>${t("nextRestock")}:</b> ${wib(x.nextR)} WIB <b class="cd" data-d="${x.nextR}"></b></div></div>`;
  return`${adv}<div class="row">✈️ ${dur(x.f)} · ${t("depart")} <b>${wib(x.d)}</b> WIB <b class="cd" data-d="${x.d}"></b> (${t("arrive")} ${wib(x.a)})</div>${rstat}${travelBtn(c)}`;
 }
 
@@ -411,8 +433,10 @@ function travel(){
  $("tg").innerHTML=bitsCard+Object.keys(C).filter(c=>c!=="city").map(c=>{
   const f=mins(c)*m,fm=f*6e4;
   const its=I.filter(i=>i[3]===c).map(i=>{const s=S.stk[L(i[1])];const st=s?(s.q>0?` · ${s.q.toLocaleString()}`:" · 0"):"";const tg=s&&s.src?` [${s.src[0]}]`:"";return`<span class="tag ${S.chk[i[1]]?"q":s&&s.q===0?"sz":""}"><img class="ico-sm" src="https://www.torn.com/images/items/${i[4]}/small.png" alt="" onerror="this.style.display='none'">${i[1]}${st}${tg}</span>`}).join(" ");
-  const recs=I.filter(i=>i[3]===c).map(i=>{const x=nextDep(c,i[1]);const ar=x.avgRestockMs?Math.round(x.avgRestockMs/6e4)+"m":"-";const as=x.avgSellMs?Math.round(x.avgSellMs/6e4)+"m":"-";return`<div class="pl"><span>📊 ${i[1]} (${ar}/${as}): ${t("depart")} <b>${wib(x.d)}</b> <b class="cd" data-d="${x.d}"></b></span><span>${t("arrive")} ${wib(x.a)}</span></div>`}).join("");
-  return`<div class="card"><div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">✈️ ${dur(f)} ${t("oneWay")} · ${t("nowArr")}: <b>${wib(now+fm)}</b></div><div class="row">${its}</div>${recs}${travelBtn(c)}</div>`;
+  const flyingHere=Boolean(tv&&tv.arr>now&&matchDest(tv.dest,c));
+  const nowArrival=flyingHere?tv.arr:(now+fm);
+  const recs=I.filter(i=>i[3]===c).map(i=>{const x=nextDep(c,i[1]);const ar=x.avgRestockMs?Math.round(x.avgRestockMs/6e4)+"m":"-";const aw=x.avgWaitMs?Math.round(x.avgWaitMs/6e4)+"m":"-";const as=x.avgSellMs?Math.round(x.avgSellMs/6e4)+"m":"-";return`<div class="pl"><span>📊 ${i[1]} (${ar}/${aw}/${as}): ${t("depart")} <b>${wib(x.d)}</b> <b class="cd" data-d="${x.d}"></b></span><span>${t("arrive")} ${wib(x.a)}</span></div>`}).join("");
+  return`<div class="card"><div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">✈️ ${dur(f)} ${t("oneWay")} · ${t("nowArr")}: <b>${wib(nowArrival)}</b></div><div class="row">${its}</div>${recs}${travelBtn(c)}</div>`;
  }).join("");
  tickCd();
 }
@@ -460,13 +484,33 @@ async function syncFromWorker(forcePoll=false){
  return d;
 }
 
+function methodFactor(m){
+ const x=L(m);
+ if(x.includes("business"))return 0.3;
+ if(x.includes("private")||x.includes("wlt"))return 0.5;
+ if(x.includes("airstrip"))return 0.7;
+ if(x.includes("standard"))return 1;
+ return parseFloat(S.cfg.mode)||1;
+}
 async function fetchTravelStatus(){
  const k=S.cfg.key.trim();if(!k)return;
  try{
   const j=await getJ("https://api.torn.com/user/?selections=travel&key="+encodeURIComponent(k));
   if(j&&j.travel){
-   const tl=Number(j.travel.time_left||0),ts=normTs(j.travel.timestamp)||Date.now()+tl*1000;
-   S.travel={dest:j.travel.destination||"",left:tl,arr:tl>0?ts:0,method:j.travel.method||"",ts:Date.now()};
+   const dest=j.travel.destination||"",tl=Number(j.travel.time_left||0),ts=normTs(j.travel.timestamp)||Date.now()+tl*1000,dep=normTs(j.travel.departed||0);
+   const prevForeign=S.travel&&S.travel.lastForeignDest?S.travel.lastForeignDest:"";
+   const lastForeign=(dest&&L(dest)!=="torn")?dest:prevForeign;
+   S.travel={dest,left:tl,arr:tl>0?ts:0,dep,method:j.travel.method||"",lastForeignDest:lastForeign,ts:Date.now()};
+   const refDest=(dest&&L(dest)!=="torn")?dest:(L(dest)==="torn"?prevForeign:"");
+   const ck=refDest?Object.keys(C).find(c=>c!=="city"&&matchDest(refDest,c)):null;
+   if(ck&&dep>0&&ts>dep){
+    const mf=methodFactor(j.travel.method),baseMin=Math.round(((ts-dep)/60000)/mf);
+    if(baseMin>=10&&baseMin<=400&&S.cfg.mins[ck]!==baseMin){
+     S.cfg.mins[ck]=baseMin;
+     const inp=document.querySelector(`#mins input[data-c="${ck}"]`);if(inp)inp.value=baseMin;
+     stat(t("calMsg")(C[ck][0],baseMin));
+    }
+   }
    save();
   }
  }catch(e){}
@@ -530,10 +574,12 @@ function parseSummaryLines(lines){
   const pn=Number((ln.match(/pn=(\d+)/)||[])[1]||cnt);
   const hn=Number((ln.match(/hn=(\d+)/)||[])[1]||cnt);
   const sn=Number((ln.match(/sn=(\d+)/)||[])[1]||cnt);
+  const wn=Number((ln.match(/wn=(\d+)/)||[])[1]||0);
   const pk=Number((ln.match(/avg_peak=([\d.]+)/)||[])[1]||0);
   const hf=Number((ln.match(/avg_half=([\d.]+)m/)||[])[1]||0);
   const sl=Number((ln.match(/avg_sell=([\d.]+)m/)||[])[1]||0);
-  S.summary[item]={count:cnt,peakN:pn,halfN:hn,sellN:sn,avgPeak:pk,avgHalfMs:hf*6e4,avgSellMs:sl*6e4};
+  const wt=Number((ln.match(/avg_wait=([\d.]+)m/)||[])[1]||0);
+  S.summary[item]={count:cnt,peakN:pn,halfN:hn,sellN:sn,waitN:wn,avgPeak:pk,avgHalfMs:hf*6e4,avgSellMs:sl*6e4,avgWaitMs:wt*6e4};
  }
 }
 function compactBrowserLogs(){
@@ -542,20 +588,20 @@ function compactBrowserLogs(){
  const map={};
  for(const[k,v]of Object.entries(S.summary)){
   const pn=v.peakN||v.count||0,hn=v.halfN||v.count||0,sn=v.sellN||v.count||0;
-  map[k]={count:v.count||0,pkSum:(v.avgPeak||0)*pn,pkN:v.avgPeak?pn:0,hfSum:(v.avgHalfMs/6e4)*hn,hfN:v.avgHalfMs?hn:0,slSum:(v.avgSellMs/6e4)*sn,slN:v.avgSellMs?sn:0};
+  map[k]={count:v.count||0,pkSum:(v.avgPeak||0)*pn,pkN:v.avgPeak?pn:0,hfSum:(v.avgHalfMs/6e4)*hn,hfN:v.avgHalfMs?hn:0,slSum:(v.avgSellMs/6e4)*sn,slN:v.avgSellMs?sn:0,wtSum:((v.avgWaitMs||0)/6e4)*(v.waitN||0),wtN:v.avgWaitMs?(v.waitN||0):0};
  }
  for(const ln of raw){
   const p=ln.split("|").map(x=>x.trim());if(p.length<4)continue;
-  const k=L(p[2]),ev=p[3].toUpperCase(),st=map[k]||(map[k]={count:0,pkSum:0,pkN:0,hfSum:0,hfN:0,slSum:0,slN:0});
-  if(ev==="RESTOCK"){st.count++;const pk=Number((ln.match(/peak=(\d+)/)||[])[1]||0);if(pk){st.pkSum+=pk;st.pkN++}}
+  const k=L(p[2]),ev=p[3].toUpperCase(),st=map[k]||(map[k]={count:0,pkSum:0,pkN:0,hfSum:0,hfN:0,slSum:0,slN:0,wtSum:0,wtN:0});
+  if(ev==="RESTOCK"){st.count++;const pk=Number((ln.match(/peak=(\d+)/)||[])[1]||0);if(pk){st.pkSum+=pk;st.pkN++}const wt=Number((ln.match(/wait_dur=([\d.]+)m/)||[])[1]||0);if(wt>=1&&wt<=180){st.wtSum+=wt;st.wtN++}}
   else if(ev==="HALF_50%"){const el=Number((ln.match(/elapsed=([\d.]+)m/)||[])[1]||0);if(el>=1&&el<=180){st.hfSum+=el;st.hfN++}}
   else if(ev==="SOLD_OUT"){const sd=Number((ln.match(/sell_dur=([\d.]+)m/)||[])[1]||0);if(sd>=1&&sd<=240){st.slSum+=sd;st.slN++}}
  }
  const out=[`# Auto-summary ${wibFull(Date.now())} WIB`];
  for(const k of Object.keys(map).sort()){
   const st=map[k],cnt=Math.max(st.count,st.pkN,1);
-  const ap=st.pkN?(st.pkSum/st.pkN).toFixed(1):0,ah=st.hfN?(st.hfSum/st.hfN).toFixed(1):0,asl=st.slN?(st.slSum/st.slN).toFixed(1):0;
-  out.push(`[SUMMARY] ${k} | count=${cnt} | avg_peak=${ap} | pn=${st.pkN} | avg_half=${ah}m | hn=${st.hfN} | avg_sell=${asl}m | sn=${st.slN}`);
+  const ap=st.pkN?(st.pkSum/st.pkN).toFixed(1):0,ah=st.hfN?(st.hfSum/st.hfN).toFixed(1):0,asl=st.slN?(st.slSum/st.slN).toFixed(1):0,aw=st.wtN?(st.wtSum/st.wtN).toFixed(1):0;
+  out.push(`[SUMMARY] ${k} | count=${cnt} | avg_peak=${ap} | pn=${st.pkN} | avg_half=${ah}m | hn=${st.hfN} | avg_sell=${asl}m | sn=${st.slN} | avg_wait=${aw}m | wn=${st.wtN}`);
  }
  parseSummaryLines(out);
  S.logs=out;
@@ -647,13 +693,15 @@ async function fetchStock(q){
    const o=S.stk[n],nw=merged[n],evTs=nw.u||Math.round(((pt||now)+now)/2);
    const tr=S.track[n]||(S.track[n]={peak:0,restockAt:0,halfAt:0,zeroAt:0});
    if(o){
-    if((o.q===0&&nw.q>0)||(nw.q-o.q>=Math.max(10,o.q*0.2))){
+    if((o.q===0&&nw.q>=50)||(nw.q-o.q>=Math.max(50,o.q*0.2))){
      const a=S.ev[n]||(S.ev[n]=[]);
      if(!a.length||evTs-a[a.length-1]>3*6e4){
       a.push(evTs);if(a.length>30)a.shift();rs++;
-      tr.peak=nw.q;tr.restockAt=evTs;tr.halfAt=0;tr.zeroAt=0;
+      const prevZ=tr.zeroAt||S.zero[n]||0;
+      const waitMs=(prevZ&&evTs>prevZ&&(evTs-prevZ)<=180*6e4)?(evTs-prevZ):0;
+      tr.peak=nw.q;tr.restockAt=evTs;tr.halfAt=0;tr.zeroAt=0;tr.lastWaitMs=waitMs;
       delete S.zero[n];
-      newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | RESTOCK | qty=${nw.q} | peak=${nw.q}`);
+      newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | RESTOCK | qty=${nw.q} | peak=${nw.q}${waitMs?" | wait_dur="+Math.round(waitMs/6e4)+"m":""}`);
      }
     }else if(tr.peak>0&&!tr.halfAt&&nw.q>0&&nw.q<=tr.peak*0.5){
      tr.halfAt=evTs;
@@ -662,7 +710,7 @@ async function fetchStock(q){
      S.zero[n]=evTs;tr.zeroAt=evTs;
      if(tr.restockAt){
       const hs=S.hist[n]||(S.hist[n]=[]);
-      hs.push({peak:tr.peak,restockAt:tr.restockAt,halfAt:tr.halfAt,zeroAt:evTs,halfMs:tr.halfAt?tr.halfAt-tr.restockAt:0,sellMs:evTs-tr.restockAt});
+      hs.push({peak:tr.peak,restockAt:tr.restockAt,halfAt:tr.halfAt,zeroAt:evTs,halfMs:tr.halfAt?tr.halfAt-tr.restockAt:0,sellMs:evTs-tr.restockAt,waitMs:tr.lastWaitMs||0});
       if(hs.length>30)hs.shift();
      }
      newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | SOLD_OUT | qty=0 | sell_dur=${tr.restockAt?Math.round((evTs-tr.restockAt)/6e4)+"m":"-"}`);

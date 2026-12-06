@@ -105,7 +105,8 @@ function compactLogs(S) {
       count: v.count || 0,
       pkSum: (v.avgPeak || 0) * pn, pkN: v.avgPeak ? pn : 0,
       hfSum: ((v.avgHalfMs || 0) / 60000) * hn, hfN: v.avgHalfMs ? hn : 0,
-      slSum: ((v.avgSellMs || 0) / 60000) * sn, slN: v.avgSellMs ? sn : 0
+      slSum: ((v.avgSellMs || 0) / 60000) * sn, slN: v.avgSellMs ? sn : 0,
+      wtSum: ((v.avgWaitMs || 0) / 60000) * (v.waitN || 0), wtN: v.avgWaitMs ? (v.waitN || v.count || 0) : 0
     };
   }
   for (const ln of raw) {
@@ -113,11 +114,13 @@ function compactLogs(S) {
     if (p.length < 4) continue;
     const k = p[2].toLowerCase();
     const ev = p[3].toUpperCase();
-    const st = map[k] || (map[k] = { count: 0, pkSum: 0, pkN: 0, hfSum: 0, hfN: 0, slSum: 0, slN: 0 });
+    const st = map[k] || (map[k] = { count: 0, pkSum: 0, pkN: 0, hfSum: 0, hfN: 0, slSum: 0, slN: 0, wtSum: 0, wtN: 0 });
     if (ev === "RESTOCK") {
       st.count++;
       const pk = Number((ln.match(/peak=(\d+)/) || [])[1] || 0);
       if (pk) { st.pkSum += pk; st.pkN++; }
+      const wt = Number((ln.match(/wait_dur=([\d.]+)m/) || [])[1] || 0);
+      if (wt >= 1 && wt <= 180) { st.wtSum += wt; st.wtN++; }
     } else if (ev === "HALF_50%") {
       const el = Number((ln.match(/elapsed=([\d.]+)m/) || [])[1] || 0);
       if (el >= 1 && el <= 180) { st.hfSum += el; st.hfN++; }
@@ -134,8 +137,9 @@ function compactLogs(S) {
     const ap = st.pkN ? Number((st.pkSum / st.pkN).toFixed(1)) : 0;
     const ah = st.hfN ? Number((st.hfSum / st.hfN).toFixed(1)) : 0;
     const asl = st.slN ? Number((st.slSum / st.slN).toFixed(1)) : 0;
-    out.push(`[SUMMARY] ${k} | count=${cnt} | avg_peak=${ap} | pn=${st.pkN} | avg_half=${ah}m | hn=${st.hfN} | avg_sell=${asl}m | sn=${st.slN}`);
-    nextSummary[k] = { count: cnt, peakN: st.pkN, halfN: st.hfN, sellN: st.slN, avgPeak: ap, avgHalfMs: ah * 60000, avgSellMs: asl * 60000 };
+    const aw = st.wtN ? Number((st.wtSum / st.wtN).toFixed(1)) : 0;
+    out.push(`[SUMMARY] ${k} | count=${cnt} | avg_peak=${ap} | pn=${st.pkN} | avg_half=${ah}m | hn=${st.hfN} | avg_sell=${asl}m | sn=${st.slN} | avg_wait=${aw}m | wn=${st.wtN}`);
+    nextSummary[k] = { count: cnt, peakN: st.pkN, halfN: st.hfN, sellN: st.slN, waitN: st.wtN, avgPeak: ap, avgHalfMs: ah * 60000, avgSellMs: asl * 60000, avgWaitMs: aw * 60000 };
   }
   S.summary = nextSummary;
   S.logs = out;
@@ -209,14 +213,16 @@ async function runPoll(env, force = false) {
     if (!o || o.q !== nw.q || o.u !== nw.u) changed = true;
 
     if (o) {
-      if ((o.q === 0 && nw.q > 0) || (nw.q - o.q >= Math.max(10, o.q * 0.2))) {
+      if ((o.q === 0 && nw.q >= 50) || (nw.q - o.q >= Math.max(50, o.q * 0.2))) {
         const a = S.ev[n] || (S.ev[n] = []);
         if (!a.length || evTs - a[a.length - 1] > 3 * 60000) {
           a.push(evTs);
           if (a.length > 30) a.shift();
-          tr.peak = nw.q; tr.restockAt = evTs; tr.halfAt = 0; tr.zeroAt = 0;
+          const prevZ = tr.zeroAt || S.zero[n] || 0;
+          const waitMs = (prevZ && evTs > prevZ && (evTs - prevZ) <= 180 * 60000) ? (evTs - prevZ) : 0;
+          tr.peak = nw.q; tr.restockAt = evTs; tr.halfAt = 0; tr.zeroAt = 0; tr.lastWaitMs = waitMs;
           delete S.zero[n];
-          newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | RESTOCK | qty=${nw.q} | peak=${nw.q}`);
+          newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | RESTOCK | qty=${nw.q} | peak=${nw.q}${waitMs ? " | wait_dur=" + Math.round(waitMs / 60000) + "m" : ""}`);
         }
       } else if (tr.peak > 0 && !tr.halfAt && nw.q > 0 && nw.q <= tr.peak * 0.5) {
         tr.halfAt = evTs;
@@ -225,7 +231,7 @@ async function runPoll(env, force = false) {
         S.zero[n] = evTs; tr.zeroAt = evTs;
         if (tr.restockAt) {
           const hs = S.hist[n] || (S.hist[n] = []);
-          hs.push({ peak: tr.peak, restockAt: tr.restockAt, halfAt: tr.halfAt, zeroAt: evTs, halfMs: tr.halfAt ? tr.halfAt - tr.restockAt : 0, sellMs: evTs - tr.restockAt });
+          hs.push({ peak: tr.peak, restockAt: tr.restockAt, halfAt: tr.halfAt, zeroAt: evTs, halfMs: tr.halfAt ? tr.halfAt - tr.restockAt : 0, sellMs: evTs - tr.restockAt, waitMs: tr.lastWaitMs || 0 });
           if (hs.length > 30) hs.shift();
         }
         newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | SOLD_OUT | qty=0 | sell_dur=${tr.restockAt ? Math.round((evTs - tr.restockAt) / 60000) + "m" : "-"}`);
