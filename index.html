@@ -127,7 +127,7 @@ const I=[
  ["F","Edelweiss","❄️","swi",272],["F","Cherry Blossom","🌸","jap",277],["F","Peony","🌹","chi",276],
  ["F","Tribulus Omanense","🌵","uae",385],["F","African Violet","💜","sou",282]
 ];
-const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",workerUrl:"",promUrl:"",provMode:"auto",useProxy:"auto",auto:false,prof:{},travelUrl:"https://www.torn.com/page.php?sid=travel",tick:15,buf:5,maxBuf:10,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
+const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",workerUrl:"https://torn-tracker-worker.serveraldi.workers.dev",promUrl:"",provMode:"auto",useProxy:"auto",auto:false,prof:{},travelUrl:"https://www.torn.com/page.php?sid=travel",tick:15,buf:5,maxBuf:10,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
 const LS="torn-tracker-v2",$=i=>document.getElementById(i);
 let S={chk:{},qty:{},stk:{},cfg:{},ev:{},zero:{},track:{},hist:{},logs:[],stkT:0,provInfo:{},travel:null};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
@@ -172,7 +172,7 @@ const TR={
   advReady:(q)=>`🟢 Stok tersedia (${q}) · siap terbang`,
   advEmpty:(arr)=>`⚠️ Jika terbang sekarang, mendarat saat jeda stok kosong (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Kalibrasi waktu terbang ${cn}: ${m} mnt (Standard)`,
-  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.4.3</b>',
+  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.4.4</b>',
   confirmAgain:"Klik lagi untuk konfirmasi",
   needKey:"Isi kunci API terlebih dahulu di tab Setelan.",syncing:"Menyinkronkan inventaris & status terbang…",
   noProvUrl:"URL YATA/Prometheus belum diisi di Setelan.",
@@ -211,7 +211,7 @@ const TR={
   advReady:(q)=>`🟢 In stock (${q}) · ready to fly`,
   advEmpty:(arr)=>`⚠️ Flying now lands during empty wait (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Calibrated ${cn} flight time: ${m} min (Standard)`,
-  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.4.3</b>',
+  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.4.4</b>',
   confirmAgain:"Click again to confirm",
   needKey:"Please enter your Torn API key in Settings first.",syncing:"Syncing inventory & flight status…",
   noProvUrl:"No YATA/Prometheus URL configured in Settings.",
@@ -483,7 +483,7 @@ async function getJ(u){
 }
 async function syncFromWorker(forcePoll=false){
  const wb=workerBase();if(!wb)return null;
- const r=await fetch(wb+(forcePoll?"/api/poll":"/api/state"));
+ const r=await fetch(wb+"/api/public");
  if(!r.ok)throw new Error("Worker HTTP "+r.status);
  const d=await r.json();
  if(!d||!d.ok)return d;

@@ -21,13 +21,14 @@ const MIN_POLL_MS = 45000;
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type"
+  "Access-Control-Allow-Headers": "Content-Type, X-Admin-Token"
 };
+const ALLOWED_PROXY_HOSTS = new Set(["api.torn.com", "yata.yt", "api.prombot.co.uk"]);
 
-function jsonResp(data, status = 200) {
+function jsonResp(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...CORS_HEADERS }
+    headers: { "Content-Type": "application/json; charset=utf-8", ...CORS_HEADERS, ...extraHeaders }
   });
 }
 
@@ -257,32 +258,64 @@ async function runPoll(env, force = false) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health") {
-      return jsonResp({ ok: true, worker: true, kv: Boolean(env.TORN_KV) });
+      return jsonResp({ ok: true, worker: true, kv: Boolean(env.TORN_KV), mode: "public-cdn-cache" });
+    }
+
+    if (url.pathname === "/api/public") {
+      const cache = typeof caches !== "undefined" ? caches.default : null;
+      const cacheKey = new Request(url.origin + "/api/public", { method: "GET" });
+      if (cache) {
+        const hit = await cache.match(cacheKey);
+        if (hit) return hit;
+      }
+      let S = await loadState(env);
+      if (!S.stkT) {
+        const polled = await runPoll(env, false);
+        S = polled.state;
+      }
+      const resp = jsonResp(
+        { ok: true, cachedAt: Date.now(), ...S },
+        200,
+        { "Cache-Control": "public, max-age=45, s-maxage=45" }
+      );
+      if (cache && ctx && typeof ctx.waitUntil === "function") {
+        ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+      }
+      return resp;
     }
 
     if (url.pathname === "/api/state") {
       const S = await loadState(env);
       if (!S.stkT || Date.now() - S.stkT > 180000) {
         const polled = await runPoll(env, false);
-        return jsonResp({ ok: polled.ok, ...polled.state });
+        return jsonResp({ ok: polled.ok, ...polled.state }, 200, { "Cache-Control": "public, max-age=30, s-maxage=30" });
       }
-      return jsonResp({ ok: true, ...S });
+      return jsonResp({ ok: true, ...S }, 200, { "Cache-Control": "public, max-age=30, s-maxage=30" });
     }
 
     if (url.pathname === "/api/poll") {
+      const S = await loadState(env);
+      if (S.stkT && Date.now() - S.stkT < 110000) {
+        return jsonResp({ ok: true, skipped: true, ...S });
+      }
       const polled = await runPoll(env, false);
       return jsonResp({ ok: polled.ok, skipped: Boolean(polled.skipped), ...polled.state });
     }
 
     if (url.pathname === "/api/logs") {
       if (request.method === "DELETE") {
+        const adm = (env.ADMIN_TOKEN || "").trim();
+        const tok = request.headers.get("X-Admin-Token") || url.searchParams.get("token") || "";
+        if (!adm || tok !== adm) {
+          return jsonResp({ error: "Forbidden: read-only public worker" }, 403);
+        }
         const S = await loadState(env);
         S.logs = []; S.hist = {}; S.track = {}; S.summary = {}; S.ev = {}; S.zero = {};
         if (env.TORN_KV) await env.TORN_KV.put(STATE_KEY, JSON.stringify(S));
@@ -290,13 +323,15 @@ export default {
       }
       const S = await loadState(env);
       const text = (S.logs || []).join("\n");
-      return jsonResp({ ok: true, text, bytes: new TextEncoder().encode(text).length });
+      return jsonResp({ ok: true, text, bytes: new TextEncoder().encode(text).length }, 200, { "Cache-Control": "public, max-age=30, s-maxage=30" });
     }
 
     if (url.pathname === "/api/proxy") {
       const target = (url.searchParams.get("url") || "").trim();
-      if (!target || (!target.startsWith("https://") && !target.startsWith("http://"))) {
-        return jsonResp({ error: "Invalid url" }, 400);
+      let parsed;
+      try { parsed = new URL(target); } catch { return jsonResp({ error: "Invalid url" }, 400); }
+      if (!["https:", "http:"].includes(parsed.protocol) || !ALLOWED_PROXY_HOSTS.has(parsed.hostname)) {
+        return jsonResp({ error: "Host not allowed" }, 403);
       }
       try {
         const resp = await fetch(target, { headers: { "User-Agent": "TornTrackerWorker/1.0", Accept: "application/json" } });
@@ -310,7 +345,7 @@ export default {
       }
     }
 
-    return jsonResp({ ok: true, endpoints: ["/api/state", "/api/poll", "/api/logs", "/api/proxy"] });
+    return jsonResp({ ok: true, endpoints: ["/api/public", "/api/state", "/api/logs", "/api/proxy"] });
   },
 
   async scheduled(event, env, ctx) {
