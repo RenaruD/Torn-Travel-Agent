@@ -127,7 +127,7 @@ const I=[
  ["F","Edelweiss","❄️","swi",272],["F","Cherry Blossom","🌸","jap",277],["F","Peony","🌹","chi",276],
  ["F","Tribulus Omanense","🌵","uae",385],["F","African Violet","💜","sou",282]
 ];
-const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",workerUrl:"https://torn-tracker-worker.serveraldi.workers.dev",promUrl:"",provMode:"auto",useProxy:"auto",auto:false,prof:{},travelUrl:"https://www.torn.com/page.php?sid=travel",tick:15,buf:5,maxBuf:10,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
+const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",workerUrl:"https://torn-travel-agent.serveraldi.workers.dev",promUrl:"",provMode:"auto",useProxy:"auto",auto:false,prof:{},travelUrl:"https://www.torn.com/page.php?sid=travel",tick:15,buf:5,maxBuf:10,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
 const LS="torn-tracker-v2",$=i=>document.getElementById(i);
 let S={chk:{},qty:{},stk:{},cfg:{},ev:{},zero:{},track:{},hist:{},logs:[],stkT:0,provInfo:{},travel:null};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
