@@ -37,7 +37,13 @@ body.mobile .grid{grid-template-columns:1fr;gap:10px}
 .msg{color:var(--mut);font-size:13px;margin:0 0 12px;white-space:pre-wrap}.msg.err{color:var(--wr)}
 .pl{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--bd);font-size:13px}.pl:first-of-type{border:0}
 .pl b{color:var(--ok)}.lbl{font-size:12px;color:var(--mut);margin:10px 0 4px;display:block}
-.g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}.note{font-size:12px;color:var(--mut)}
+.g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.note{font-size:11.5px;color:var(--mut);margin:6px 0 0}
+.sfold{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:11px 14px;margin-bottom:10px}
+.sfold summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;align-items:center;justify-content:space-between;user-select:none}
+.sfold summary::after{content:"▼";font-size:11px;color:var(--mut)}
+.sfold[open] summary::after{content:"▲"}
+.sfold-body{margin-top:10px}
+input:disabled{opacity:.65;cursor:not-allowed}
 .go{display:block;text-align:center;text-decoration:none;padding:10px;border-radius:12px;background:linear-gradient(90deg,var(--ac),#4aa8ff);color:#fff;font-weight:600;font-size:14px}
 .go.flying{background:linear-gradient(90deg,#169c6d,#2ee59d);color:#052419}
 .cd,.cd-trv{font-variant-numeric:tabular-nums;color:var(--ok)}.go .cd,.go .cd-trv{color:inherit;font-weight:700}
@@ -81,35 +87,55 @@ body.mobile .grid{grid-template-columns:1fr;gap:10px}
 </section>
 
 <section id="set" hidden>
- <div class="box">
-  <span class="lbl" id="lblKey"></span><input id="key" type="password" autocomplete="off">
-  <span class="lbl" id="lblUrls"></span><textarea id="urls"></textarea>
-  <div class="g2">
-   <div><span class="lbl" id="lblProvMode"></span><select id="provMode"><option value="auto">YATA + Prometheus</option><option value="yata">YATA</option><option value="prom">Prometheus</option></select></div>
-   <div><span class="lbl" id="lblProxy"></span><select id="useProxy"><option value="auto">Auto (/api/proxy)</option><option value="on">Proxy ON</option><option value="off">Direct</option></select></div>
+ <div class="box" style="margin-bottom:10px">
+  <span class="lbl" id="lblKey" style="margin-top:0"></span><input id="key" type="password" autocomplete="off">
+  <div class="g3">
+   <div><span class="lbl" id="lblTick"></span><input id="tick" type="number" min="1"></div>
+   <div><span class="lbl" id="lblBuf"></span><input id="buf" type="number" min="0"></div>
+   <div><span class="lbl" id="lblMaxBuf"></span><input id="maxBuf" type="number" min="5"></div>
   </div>
-  <span class="lbl" id="lblWorker"></span><input id="workerUrl" placeholder="https://torn-tracker-worker.subdomain.workers.dev">
-  <span class="lbl" id="lblYata"></span><input id="stockUrl" placeholder="https://yata.yt/api/v1/travel/export/">
-  <span class="lbl" id="lblProm"></span><input id="promUrl" placeholder="https://...">
-  <span class="lbl" id="lblTrvUrl"></span><input id="travelUrl">
-  <div class="g2"><div><span class="lbl" id="lblTick"></span><input id="tick" type="number" min="1"></div><div><span class="lbl" id="lblBuf"></span><input id="buf" type="number" min="0"></div><div><span class="lbl" id="lblMaxBuf"></span><input id="maxBuf" type="number" min="5"></div></div>
-  <p class="note" id="autoNote"></p>
   <label class="row" style="margin-top:8px"><input type="checkbox" id="unchk" style="width:auto"> <span id="lblUnchk"></span></label>
+  <p class="note" id="autoNote"></p>
  </div>
- <div class="box"><b id="lblMins"></b><div class="g2" id="mins"></div></div>
- <div class="box"><b id="lblProf"></b><p class="note" id="lblProfNote"></p><div class="g2" id="prof"></div></div>
- <div class="box">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-   <b id="lblLogTitle"></b><span class="note" id="logMeta"></span>
+
+ <details class="sfold">
+  <summary id="lblSrcFold"></summary>
+  <div class="sfold-body">
+   <div class="g2">
+    <div><span class="lbl" id="lblProvMode" style="margin-top:0"></span><select id="provMode"><option value="auto">YATA + Prometheus</option><option value="yata">YATA</option><option value="prom">Prometheus</option></select></div>
+    <div><span class="lbl" id="lblProxy" style="margin-top:0"></span><select id="useProxy"><option value="auto">Auto (/api/proxy)</option><option value="on">Proxy ON</option><option value="off">Direct</option></select></div>
+   </div>
+   <label class="row" style="margin-top:10px"><input type="checkbox" id="customUrls" style="width:auto"> <span id="lblCustomUrls"></span></label>
+   <span class="lbl" id="lblWorker"></span><input id="workerUrl" type="password" disabled autocomplete="off">
+   <span class="lbl" id="lblYata"></span><input id="stockUrl" type="password" disabled autocomplete="off">
+   <span class="lbl" id="lblProm"></span><input id="promUrl" type="password" disabled autocomplete="off">
+   <span class="lbl" id="lblUrls"></span><textarea id="urls"></textarea>
   </div>
-  <div class="tools">
-   <button class="b" id="dlLog"></button>
-   <button class="b" id="ldLog"></button>
-   <button class="b dg" id="clrLog"></button>
-   <input type="file" id="logFile" accept=".txt,.log" hidden>
+ </details>
+
+ <details class="sfold">
+  <summary id="lblMins"></summary>
+  <div class="sfold-body"><div class="g2" id="mins"></div></div>
+ </details>
+
+ <details class="sfold">
+  <summary id="lblProf"></summary>
+  <div class="sfold-body"><p class="note" id="lblProfNote" style="margin-bottom:8px"></p><div class="g2" id="prof"></div></div>
+ </details>
+
+ <details class="sfold">
+  <summary><span id="lblLogTitle"></span><span class="note" id="logMeta" style="margin:0 8px 0 auto"></span></summary>
+  <div class="sfold-body">
+   <div class="tools">
+    <button class="b" id="dlLog"></button>
+    <button class="b" id="ldLog"></button>
+    <button class="b dg" id="clrLog"></button>
+    <input type="file" id="logFile" accept=".txt,.log" hidden>
+   </div>
+   <div class="logbox" id="logView"></div>
   </div>
-  <div class="logbox" id="logView"></div>
- </div>
+ </details>
+
  <div class="tools"><button class="b" id="defs"></button><button class="b dg" id="clr"></button><button class="b dg" id="rst"></button></div>
 </section>
 
@@ -127,7 +153,8 @@ const I=[
  ["F","Edelweiss","❄️","swi",272],["F","Cherry Blossom","🌸","jap",277],["F","Peony","🌹","chi",276],
  ["F","Tribulus Omanense","🌵","uae",385],["F","African Violet","💜","sou",282]
 ];
-const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",workerUrl:"https://torn-travel-agent.serveraldi.workers.dev",promUrl:"",provMode:"auto",useProxy:"auto",auto:false,prof:{},travelUrl:"https://www.torn.com/page.php?sid=travel",tick:15,buf:5,maxBuf:10,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
+const TRAVEL_URL="https://www.torn.com/page.php?sid=travel";
+const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",workerUrl:"https://torn-travel-agent.serveraldi.workers.dev",promUrl:"https://api.prombot.co.uk/api/travel",customUrls:false,provMode:"auto",useProxy:"auto",auto:false,prof:{},tick:15,buf:5,maxBuf:10,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
 const LS="torn-tracker-v2",$=i=>document.getElementById(i);
 let S={chk:{},qty:{},stk:{},cfg:{},ev:{},zero:{},track:{},hist:{},logs:[],stkT:0,provInfo:{},travel:null};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
@@ -151,14 +178,13 @@ const TR={
   lblProvMode:"Penyedia Stok (khusus YATA & Prometheus)",lblProxy:"Proksi Localhost (/api/proxy)",
   lblWorker:"URL Cloudflare Worker (Backend 24/7 + Proksi, opsional)",
   lblYata:"URL Stok YATA",lblProm:"URL Penyedia Stok Prometheus (pakai {KEY} jika butuh kunci API)",
-  lblTrvUrl:"URL halaman travel Torn (dipakai tombol Terbang)",
-  lblTick:"Interval tick restock Bits 'n' Bobs / cadangan (menit)",lblBuf:"Jeda aman minimal setelah restock (menit)",lblMaxBuf:"Maks terlambat setelah restock (menit)",
+  lblSrcFold:"🔌 Sumber Stok, Worker & URL",lblCustomUrls:"Ubah URL Worker / YATA / Prometheus sendiri",lblTick:"Tick Kota (mnt)",lblBuf:"Jeda Min (mnt)",lblMaxBuf:"Maks Telat (mnt)",
   autoNote:"Mode Otomatis mengambil stok setiap 45–60 detik serta menyinkronkan inventaris tiap 10 menit atau saat mendarat kembali di Torn.",
   lblUnchk:"Sinkron juga menghapus centang jika jumlahnya 0",
-  lblMins:"Waktu terbang standard (menit, bisa diubah)",
-  lblProf:"Siklus restock per item (menit)",
+  lblMins:"✈️ Waktu Terbang Standard (Menit)",
+  lblProf:"📊 Siklus Restock per Item (Menit)",
   lblProfNote:"Kiri: lama stok kosong sebelum restock. Kanan: lama stok habis terjual setelah restock.",
-  lblLogTitle:"Catatan Restock Otomatis (.txt)",
+  lblLogTitle:"📝 Catatan Restock (.txt)",
   dlLog:"📥 Unduh Log (.txt)",ldLog:"📂 Muat Log (.txt)",clrLog:"🗑️ Reset Log",
   defs:"Kembalikan setelan awal",clr:"Hapus riwayat siklus",rst:"Hapus semua centang",
   flyTo:"✈️ Terbang ke ",flyingTo:"✈️ Sedang ke ",returnTorn:"✈️ Kembali ke Torn",landedAt:"📍 Sedang di ",bitsShop:"🏪 Buka Bits 'n' Bobs",
@@ -172,7 +198,7 @@ const TR={
   advReady:(q)=>`🟢 Stok tersedia (${q}) · siap terbang`,
   advEmpty:(arr)=>`⚠️ Jika terbang sekarang, mendarat saat jeda stok kosong (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Kalibrasi waktu terbang ${cn}: ${m} mnt (Standard)`,
-  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.4.4</b>',
+  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.4.5</b>',
   confirmAgain:"Klik lagi untuk konfirmasi",
   needKey:"Isi kunci API terlebih dahulu di tab Setelan.",syncing:"Menyinkronkan inventaris & status terbang…",
   noProvUrl:"URL YATA/Prometheus belum diisi di Setelan.",
@@ -190,14 +216,13 @@ const TR={
   lblProvMode:"Stock Provider (YATA & Prometheus only)",lblProxy:"Localhost Proxy (/api/proxy)",
   lblWorker:"Cloudflare Worker URL (24/7 Backend + Proxy, optional)",
   lblYata:"YATA Stock URL",lblProm:"Prometheus Provider URL (use {KEY} if API key needed)",
-  lblTrvUrl:"Torn travel page URL (used by Fly button)",
-  lblTick:"Bits 'n' Bobs / fallback tick interval (minutes)",lblBuf:"Min buffer after restock (minutes)",lblMaxBuf:"Max delay after restock (minutes)",
+  lblSrcFold:"🔌 Stock Providers, Worker & URLs",lblCustomUrls:"Use custom Worker / YATA / Prometheus URLs",lblTick:"City Tick (m)",lblBuf:"Min Delay (m)",lblMaxBuf:"Max Delay (m)",
   autoNote:"Auto mode polls stock every 45–60s and syncs inventory every 10 min or upon returning to Torn.",
   lblUnchk:"Sync also unchecks items when quantity is 0",
-  lblMins:"Standard flight times (minutes, editable)",
-  lblProf:"Restock cycle per item (minutes)",
+  lblMins:"✈️ Standard Flight Times (Minutes)",
+  lblProf:"📊 Restock Cycle per Item (Minutes)",
   lblProfNote:"Left: empty duration before restock. Right: sell-out duration after restock.",
-  lblLogTitle:"Auto Restock Log (.txt)",
+  lblLogTitle:"📝 Restock Log (.txt)",
   dlLog:"📥 Download Log (.txt)",ldLog:"📂 Load Log (.txt)",clrLog:"🗑️ Reset Log",
   defs:"Reset default settings",clr:"Clear cycle history",rst:"Clear all checkmarks",
   flyTo:"✈️ Fly to ",flyingTo:"✈️ Flying to ",returnTorn:"✈️ Returning to Torn",landedAt:"📍 Currently in ",bitsShop:"🏪 Open Bits 'n' Bobs",
@@ -211,7 +236,7 @@ const TR={
   advReady:(q)=>`🟢 In stock (${q}) · ready to fly`,
   advEmpty:(arr)=>`⚠️ Flying now lands during empty wait (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Calibrated ${cn} flight time: ${m} min (Standard)`,
-  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.4.4</b>',
+  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.4.5</b>',
   confirmAgain:"Click again to confirm",
   needKey:"Please enter your Torn API key in Settings first.",syncing:"Syncing inventory & flight status…",
   noProvUrl:"No YATA/Prometheus URL configured in Settings.",
@@ -245,7 +270,7 @@ function applyChrome(){
  $("lblKey").textContent=t("lblKey");$("lblUrls").textContent=t("lblUrls");
  $("lblProvMode").textContent=t("lblProvMode");$("lblProxy").textContent=t("lblProxy");
  $("lblWorker").textContent=t("lblWorker");$("lblYata").textContent=t("lblYata");$("lblProm").textContent=t("lblProm");
- $("lblTrvUrl").textContent=t("lblTrvUrl");$("lblTick").textContent=t("lblTick");$("lblBuf").textContent=t("lblBuf");$("lblMaxBuf").textContent=t("lblMaxBuf");
+ $("lblSrcFold").textContent=t("lblSrcFold");$("lblCustomUrls").textContent=t("lblCustomUrls");$("lblTick").textContent=t("lblTick");$("lblBuf").textContent=t("lblBuf");$("lblMaxBuf").textContent=t("lblMaxBuf");
  $("autoNote").textContent=t("autoNote");$("lblUnchk").textContent=t("lblUnchk");
  $("lblMins").textContent=t("lblMins");$("lblProf").textContent=t("lblProf");$("lblProfNote").textContent=t("lblProfNote");
  $("lblLogTitle").textContent=t("lblLogTitle");
@@ -359,13 +384,13 @@ function travelBtn(c){
  const tv=S.travel,now=Date.now();
  if(tv){
   if(tv.arr>now){
-   if(L(tv.dest)==="torn")return`<a class="go flying" href="${esc(S.cfg.travelUrl)}" target="_blank" rel="noopener">${t("returnTorn")} (<span class="cd-trv" data-t="${tv.arr}"></span>)</a>`;
-   if(matchDest(tv.dest,c))return`<a class="go flying" href="${esc(S.cfg.travelUrl)}" target="_blank" rel="noopener">${t("flyingTo")}${C[c][0]} (<span class="cd-trv" data-t="${tv.arr}"></span>)</a>`;
+   if(L(tv.dest)==="torn")return`<a class="go flying" href="${TRAVEL_URL}" target="_blank" rel="noopener">${t("returnTorn")} (<span class="cd-trv" data-t="${tv.arr}"></span>)</a>`;
+   if(matchDest(tv.dest,c))return`<a class="go flying" href="${TRAVEL_URL}" target="_blank" rel="noopener">${t("flyingTo")}${C[c][0]} (<span class="cd-trv" data-t="${tv.arr}"></span>)</a>`;
   }else if(tv.dest&&L(tv.dest)!=="torn"&&matchDest(tv.dest,c)){
-   return`<a class="go flying" href="${esc(S.cfg.travelUrl)}" target="_blank" rel="noopener">${t("landedAt")}${C[c][0]}</a>`;
+   return`<a class="go flying" href="${TRAVEL_URL}" target="_blank" rel="noopener">${t("landedAt")}${C[c][0]}</a>`;
   }
  }
- return`<a class="go" href="${esc(S.cfg.travelUrl)}" target="_blank" rel="noopener">${t("flyTo")}${C[c][0]}</a>`;
+ return`<a class="go" href="${TRAVEL_URL}" target="_blank" rel="noopener">${t("flyTo")}${C[c][0]}</a>`;
 }
 
 function bitsFly(){
@@ -459,7 +484,8 @@ function travel(){
 
 function walk(o,cb){if(Array.isArray(o))o.forEach(x=>walk(x,cb));else if(o&&typeof o==="object"){cb(o);Object.values(o).forEach(v=>walk(v,cb))}}
 const isLocal=()=>["localhost","127.0.0.1",""].includes(location.hostname);
-const workerBase=()=>String(S.cfg.workerUrl||"").trim().replace(/\/+$/,"");
+const effCfgUrl=k=>String((S.cfg.customUrls?S.cfg[k]:DEF[k])||"").trim();
+const workerBase=()=>effCfgUrl("workerUrl").replace(/\/+$/,"");
 const proxyBase=()=>{const wb=workerBase();if(wb)return wb+"/api/proxy?url=";if(isLocal()&&location.protocol.startsWith("http"))return"/api/proxy?url=";return""};
 async function getJ(u){
  const mode=S.cfg.useProxy||"auto",pb=proxyBase();
@@ -668,8 +694,8 @@ async function fetchStock(q){
    const u=String(raw||"").trim();if(!u)return;
    reqs.push({name,url:u.includes("{KEY}")?u.replace("{KEY}",encodeURIComponent(k)):u});
   };
-  if(pm==="auto"||pm==="yata")addReq("YATA",S.cfg.stockUrl);
-  if(pm==="auto"||pm==="prom")addReq("Prometheus",S.cfg.promUrl);
+  if(pm==="auto"||pm==="yata")addReq("YATA",effCfgUrl("stockUrl"));
+  if(pm==="auto"||pm==="prom")addReq("Prometheus",effCfgUrl("promUrl"));
   if(k){fetchTravelStatus();if(S.cfg.auto&&nowReq-lastInvSync>=600000)sync(true)}
   if(workerBase()){
    try{
@@ -764,12 +790,24 @@ function setAuto(){
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.cfg.auto){wake();fetchStock(true)}});
 
+function applyUrlLock(){
+ const on=Boolean(S.cfg.customUrls);
+ ["workerUrl","stockUrl","promUrl"].forEach(id=>{
+  const el=$(id);if(!el)return;
+  el.disabled=!on;
+  el.type=on?"text":"password";
+  el.value=on?(S.cfg[id]??DEF[id]):DEF[id];
+ });
+}
 function settings(){
- ["key","urls","workerUrl","stockUrl","promUrl","provMode","useProxy","travelUrl","tick","buf","maxBuf"].forEach(i=>{
+ ["key","urls","workerUrl","stockUrl","promUrl","provMode","useProxy","tick","buf","maxBuf"].forEach(i=>{
   $(i).value=S.cfg[i]??"";
   const ev=["provMode","useProxy"].includes(i)?"onchange":"oninput";
   $(i)[ev]=()=>{S.cfg[i]=["tick","buf","maxBuf"].includes(i)?Math.max(i==="maxBuf"?5:(i==="tick"?1:0),+$(i).value||0):$(i).value;save();if(tab==="T")travel()};
  });
+ $("customUrls").checked=Boolean(S.cfg.customUrls);
+ $("customUrls").onchange=()=>{S.cfg.customUrls=$("customUrls").checked;save();applyUrlLock()};
+ applyUrlLock();
  $("unchk").checked=S.cfg.unchk;$("unchk").onchange=()=>{S.cfg.unchk=$("unchk").checked;save()};
  $("mode").value=S.cfg.mode;$("mode").onchange=()=>{S.cfg.mode=$("mode").value;save();go()};
  $("mins").innerHTML=Object.keys(C).filter(c=>c!=="city").map(c=>`<div><span class="lbl">${C[c][1]} ${C[c][0]}</span><input type="number" min="1" data-c="${c}" value="${mins(c)}"></div>`).join("");
