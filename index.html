@@ -40,12 +40,18 @@ body.mobile .grid{grid-template-columns:1fr;gap:10px}
 .g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}.note{font-size:12px;color:var(--mut)}
 .go{display:block;text-align:center;text-decoration:none;padding:10px;border-radius:12px;background:linear-gradient(90deg,var(--ac),#4aa8ff);color:#fff;font-weight:600;font-size:14px}
 .go.flying{background:linear-gradient(90deg,#169c6d,#2ee59d);color:#052419}
-.cd,.cd-trv{font-variant-numeric:tabular-nums;color:var(--ok)}.go.flying .cd-trv{color:#052419}
+.cd,.cd-trv{font-variant-numeric:tabular-nums;color:var(--ok)}.go .cd,.go .cd-trv{color:inherit;font-weight:700}
 .mbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 12px;margin-bottom:12px}.mbox.err{border-color:var(--wr)}.mh{display:flex;align-items:center;gap:8px}.mt{flex:1;min-width:0;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx{width:32px;height:32px;border-radius:99px;border:1px solid var(--bd);background:var(--c2);color:var(--tx);cursor:pointer;font-size:15px;flex:none}.mbox .msg{margin:8px 0 0}
 .adv{font-size:12px;padding:6px 9px;border-radius:9px;background:#132b2f;color:var(--ok);line-height:1.35}.adv.warn{background:#382a14;color:var(--wr)}.adv.wait{background:#242947;color:var(--mut)}
 .rstat{background:#12162a;border:1px solid var(--bd);border-radius:10px;padding:7px 9px;font-size:11.5px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
 .rstat b{color:var(--tx)}
 .logbox{max-height:220px;overflow:auto;background:#0d1020;border:1px solid var(--bd);border-radius:12px;padding:10px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;color:#b9c2f0;white-space:pre-wrap;line-height:1.45}
+.deck-wrap{margin-top:18px;background:linear-gradient(160deg,#123531,var(--card));border:1px solid var(--ok);border-radius:18px;padding:14px;box-shadow:0 5px 0 #152538,0 10px 0 #0d1626}
+.deck-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;user-select:none}
+.deck-title{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.deck-icons{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.deck-chip{display:inline-flex;align-items:center;gap:5px;background:#10292a;border:1px solid #235952;border-radius:10px;padding:4px 8px;font-size:12px;color:var(--tx)}
+.deck-body{margin-top:12px}
 .ftr{margin-top:26px;padding-top:14px;border-top:1px solid var(--bd);text-align:center;font-size:12px;color:var(--mut)}
 .ftr a{color:#a9c1ff;text-decoration:none}.ftr a:hover{text-decoration:underline}
 [hidden]{display:none!important}
@@ -86,7 +92,7 @@ body.mobile .grid{grid-template-columns:1fr;gap:10px}
   <span class="lbl" id="lblYata"></span><input id="stockUrl" placeholder="https://yata.yt/api/v1/travel/export/">
   <span class="lbl" id="lblProm"></span><input id="promUrl" placeholder="https://...">
   <span class="lbl" id="lblTrvUrl"></span><input id="travelUrl">
-  <div class="g2"><div><span class="lbl" id="lblTick"></span><input id="tick" type="number" min="1"></div><div><span class="lbl" id="lblBuf"></span><input id="buf" type="number" min="0"></div></div>
+  <div class="g2"><div><span class="lbl" id="lblTick"></span><input id="tick" type="number" min="1"></div><div><span class="lbl" id="lblBuf"></span><input id="buf" type="number" min="0"></div><div><span class="lbl" id="lblMaxBuf"></span><input id="maxBuf" type="number" min="5"></div></div>
   <p class="note" id="autoNote"></p>
   <label class="row" style="margin-top:8px"><input type="checkbox" id="unchk" style="width:auto"> <span id="lblUnchk"></span></label>
  </div>
@@ -121,16 +127,16 @@ const I=[
  ["F","Edelweiss","❄️","swi",272],["F","Cherry Blossom","🌸","jap",277],["F","Peony","🌹","chi",276],
  ["F","Tribulus Omanense","🌵","uae",385],["F","African Violet","💜","sou",282]
 ];
-const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",workerUrl:"",promUrl:"",provMode:"auto",useProxy:"auto",auto:false,prof:{},travelUrl:"https://www.torn.com/page.php?sid=travel",tick:15,buf:5,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
+const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",workerUrl:"",promUrl:"",provMode:"auto",useProxy:"auto",auto:false,prof:{},travelUrl:"https://www.torn.com/page.php?sid=travel",tick:15,buf:5,maxBuf:10,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
 const LS="torn-tracker-v2",$=i=>document.getElementById(i);
 let S={chk:{},qty:{},stk:{},cfg:{},ev:{},zero:{},track:{},hist:{},logs:[],stkT:0,provInfo:{},travel:null};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
 S.cfg=Object.assign({},DEF,S.cfg);
 if(/selections=inventory&key=\{KEY\}/.test(S.cfg.urls.replace(/^#.*$/gm,""))&&!S.cfg.urls.includes("/v2/user/inventory"))S.cfg.urls=DEF.urls;
-S.cfg.mins=Object.assign({},S.cfg.mins);S.cfg.prof=Object.assign({},S.cfg.prof);
+S.cfg.mins=Object.assign({},S.cfg.mins);for(const c of Object.keys(S.cfg.mins)){if(!C[c]||Math.abs(S.cfg.mins[c]-C[c][2])>Math.max(5,C[c][2]*0.25))delete S.cfg.mins[c]}S.cfg.prof=Object.assign({},S.cfg.prof);
 const TRACK_SET=new Set(I.map(i=>i[1].toLowerCase()));
 S.ev=S.ev||{};S.zero=S.zero||{};S.track=S.track||{};S.hist=S.hist||{};S.summary=S.summary||{};S.logs=Array.isArray(S.logs)?S.logs:[];S.provInfo=S.provInfo||{};
-let tab="P",filt="Semua",nextAutoAt=0;
+let tab="P",filt="Semua",nextAutoAt=0,deckOpen=false;
 
 const TR={
  id:{
@@ -146,8 +152,8 @@ const TR={
   lblWorker:"URL Cloudflare Worker (Backend 24/7 + Proksi, opsional)",
   lblYata:"URL Stok YATA",lblProm:"URL Penyedia Stok Prometheus (pakai {KEY} jika butuh kunci API)",
   lblTrvUrl:"URL halaman travel Torn (dipakai tombol Terbang)",
-  lblTick:"Interval tick restock Bits 'n' Bobs / cadangan (menit)",lblBuf:"Jeda aman setelah restock (menit)",
-  autoNote:"Mode Otomatis mengambil data restock YATA/Prometheus secara acak setiap 45–60 detik agar aman dari batas API.",
+  lblTick:"Interval tick restock Bits 'n' Bobs / cadangan (menit)",lblBuf:"Jeda aman minimal setelah restock (menit)",lblMaxBuf:"Maks terlambat setelah restock (menit)",
+  autoNote:"Mode Otomatis mengambil stok setiap 45–60 detik serta menyinkronkan inventaris tiap 10 menit atau saat mendarat kembali di Torn.",
   lblUnchk:"Sinkron juga menghapus centang jika jumlahnya 0",
   lblMins:"Waktu terbang standard (menit, bisa diubah)",
   lblProf:"Siklus restock per item (menit)",
@@ -166,11 +172,11 @@ const TR={
   advReady:(q)=>`🟢 Stok tersedia (${q}) · siap terbang`,
   advEmpty:(arr)=>`⚠️ Jika terbang sekarang, mendarat saat jeda stok kosong (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Kalibrasi waktu terbang ${cn}: ${m} mnt (Standard)`,
-  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b>',
+  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.4.3</b>',
   confirmAgain:"Klik lagi untuk konfirmasi",
   needKey:"Isi kunci API terlebih dahulu di tab Setelan.",syncing:"Menyinkronkan inventaris & status terbang…",
   noProvUrl:"URL YATA/Prometheus belum diisi di Setelan.",
-  logEmpty:"Belum ada catatan restock."
+  logEmpty:"Belum ada catatan restock.",deckTitle:"🃏 Deck Sudah Punya",deckToggle:(o)=>o?"Tutup Deck ▲":"Buka Deck ▼"
  },
  en:{
   syncBtn:"🔄 Sync Inventory",stockBtn:"📦 Fetch Stock",autoOn:"⏱ Auto: ON (45–60s)",autoOff:"⏱ Auto: OFF",
@@ -185,8 +191,8 @@ const TR={
   lblWorker:"Cloudflare Worker URL (24/7 Backend + Proxy, optional)",
   lblYata:"YATA Stock URL",lblProm:"Prometheus Provider URL (use {KEY} if API key needed)",
   lblTrvUrl:"Torn travel page URL (used by Fly button)",
-  lblTick:"Bits 'n' Bobs / fallback tick interval (minutes)",lblBuf:"Safe buffer after restock (minutes)",
-  autoNote:"Auto mode polls YATA/Prometheus at a randomized 45–60s interval to avoid rate limits.",
+  lblTick:"Bits 'n' Bobs / fallback tick interval (minutes)",lblBuf:"Min buffer after restock (minutes)",lblMaxBuf:"Max delay after restock (minutes)",
+  autoNote:"Auto mode polls stock every 45–60s and syncs inventory every 10 min or upon returning to Torn.",
   lblUnchk:"Sync also unchecks items when quantity is 0",
   lblMins:"Standard flight times (minutes, editable)",
   lblProf:"Restock cycle per item (minutes)",
@@ -205,11 +211,11 @@ const TR={
   advReady:(q)=>`🟢 In stock (${q}) · ready to fly`,
   advEmpty:(arr)=>`⚠️ Flying now lands during empty wait (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Calibrated ${cn} flight time: ${m} min (Standard)`,
-  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b>',
+  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.4.3</b>',
   confirmAgain:"Click again to confirm",
   needKey:"Please enter your Torn API key in Settings first.",syncing:"Syncing inventory & flight status…",
   noProvUrl:"No YATA/Prometheus URL configured in Settings.",
-  logEmpty:"No restock logs recorded yet."
+  logEmpty:"No restock logs recorded yet.",deckTitle:"🃏 Owned Card Deck",deckToggle:(o)=>o?"Close Deck ▲":"Open Deck ▼"
  }
 };
 const t=k=>TR[S.cfg.lang==="en"?"en":"id"][k];
@@ -239,7 +245,7 @@ function applyChrome(){
  $("lblKey").textContent=t("lblKey");$("lblUrls").textContent=t("lblUrls");
  $("lblProvMode").textContent=t("lblProvMode");$("lblProxy").textContent=t("lblProxy");
  $("lblWorker").textContent=t("lblWorker");$("lblYata").textContent=t("lblYata");$("lblProm").textContent=t("lblProm");
- $("lblTrvUrl").textContent=t("lblTrvUrl");$("lblTick").textContent=t("lblTick");$("lblBuf").textContent=t("lblBuf");
+ $("lblTrvUrl").textContent=t("lblTrvUrl");$("lblTick").textContent=t("lblTick");$("lblBuf").textContent=t("lblBuf");$("lblMaxBuf").textContent=t("lblMaxBuf");
  $("autoNote").textContent=t("autoNote");$("lblUnchk").textContent=t("lblUnchk");
  $("lblMins").textContent=t("lblMins");$("lblProf").textContent=t("lblProf");$("lblProfNote").textContent=t("lblProfNote");
  $("lblLogTitle").textContent=t("lblLogTitle");
@@ -308,7 +314,7 @@ function nextDep(c,n){
  const restockMs=(s&&s.avgRestock)||(p.avg)||(waitMs&&sellMs?waitMs+sellMs:0)||(q?q.C:S.cfg.tick*6e4);
  const lastObs=Math.max((tr&&tr.restockAt)||0,p.last||0);
  // Arrival at least 5 minutes after restock, and before ~50% stock runs out
- const minOff=Math.max(5*6e4,bf),maxOff=halfMs?Math.max(minOff,halfMs*0.85):minOff;
+ const minOff=Math.max(5*6e4,bf),capMs=Math.max(minOff,(S.cfg.maxBuf||10)*6e4),maxOff=halfMs?Math.max(minOff,Math.min(halfMs*0.5,capMs)):capMs;
  const tv=S.travel,flyingHere=Boolean(tv&&tv.arr>now&&matchDest(tv.dest,c)),returning=Boolean(tv&&tv.arr>now&&L(tv.dest)==="torn");
  const effNow=returning?tv.arr:now;
  const checkArr=flyingHere?tv.arr:(effNow+fm);
@@ -324,8 +330,8 @@ function nextDep(c,n){
  const flyRes=findNextR(effNow,effNow+fm-maxOff);
  let nextR=dispRes.r,flyR=flyRes.r,srcTag=flyRes.tag;
  if(flyR+maxOff<effNow+fm){const kEx=Math.ceil((effNow+fm-(flyR+maxOff))/restockMs);flyR+=kEx*restockMs}
- const idealArr=flyR+minOff;
- const arr=idealArr>=effNow+fm?idealArr:(effNow+fm),dep=Math.max(effNow,arr-fm);
+ const idealArr=flyR+minOff,depNow=idealArr<effNow+fm;
+ const arr=depNow?(effNow+fm):idealArr,dep=depNow?effNow:Math.max(effNow,arr-fm);
 
  let live=null;
  if(s&&s.q>0){
@@ -342,7 +348,7 @@ function nextDep(c,n){
   live={ok:false,warn:true,msg:t("advEmpty")(wib(checkArr))};
  }
 
- return{d:dep,a:arr,nextR,f,fm,avgRestockMs:restockMs,avgWaitMs:waitMs,avgSellMs:sellMs,avgHalfMs:halfMs,lastR:lastObs,srcTag,live,p,q};
+ return{d:dep,depNow,a:arr,nextR,f,fm,avgRestockMs:restockMs,avgWaitMs:waitMs,avgSellMs:sellMs,avgHalfMs:halfMs,lastR:lastObs,srcTag,live,p,q};
 }
 
 function matchDest(dest,c){
@@ -377,21 +383,23 @@ function fly(c,n){
  const asTxt=x.avgSellMs?Math.round(x.avgSellMs/6e4)+mLbl:"-";
  const lrTxt=x.lastR?`${wib(x.lastR)} WIB · ${ageTxt(x.lastR)}`:"-";
  const rstat=`<div class="rstat"><div><b>${t("avgRestock")}:</b> ${arTxt} · <b>${t("avgWait")}:</b> ${awTxt}</div><div><b>${t("avgSell")}:</b> ${asTxt} · <b>${t("lastRestock")}:</b> ${lrTxt}</div><div><b>${t("nextRestock")}:</b> ${wib(x.nextR)} WIB <b class="cd" data-d="${x.nextR}"></b></div></div>`;
- return`${adv}<div class="row">✈️ ${dur(x.f)} · ${t("depart")} <b>${wib(x.d)}</b> WIB <b class="cd" data-d="${x.d}"></b> (${t("arrive")} ${wib(x.a)})</div>${rstat}${travelBtn(c)}`;
+ const depCd=x.depNow?`<b class="cd-now">${S.cfg.lang==="en"?"· now!":"· sekarang!"}</b>`:`<b class="cd" data-d="${x.d}"></b>`;
+ return`${adv}<div class="row">✈️ ${dur(x.f)} · ${t("depart")} <b>${wib(x.d)}</b> WIB ${depCd} (${t("arrive")} ${wib(x.a)})</div>${rstat}${travelBtn(c)}`;
 }
 
-function tickCd(){
+let lastCdRefresh=0;
+function tickCd(allowRefresh=true){
  const now=Date.now();let st=false;
  document.querySelectorAll(".cd").forEach(e=>{
   const r=Math.round((+e.dataset.d-now)/1000);
-  if(r<0){st=true;return}
+  if(r<0){st=true;e.textContent=S.cfg.lang==="en"?"· now!":"· sekarang!";return}
   e.textContent=r===0?(S.cfg.lang==="en"?"· now!":"· sekarang!"):"· "+Math.floor(r/60)+":"+String(r%60).padStart(2,"0");
  });
  document.querySelectorAll(".cd-trv").forEach(e=>{
   const r=Math.max(0,Math.round((+e.dataset.t-now)/1000));
   e.textContent=Math.floor(r/60)+":"+String(r%60).padStart(2,"0");
  });
- if(st){if(tab==="T")travel();else if(tab!=="S")list()}
+ if(allowRefresh&&st&&now-lastCdRefresh>5000){lastCdRefresh=now;if(tab==="T")travel();else if(tab!=="S")list()}
 }
 
 function badges(n){
@@ -410,11 +418,19 @@ function iconHtml(i){
 function list(){
  const q=$("q").value.toLowerCase(),all=I.filter(i=>i[0]===tab),allLbl=t("all");
  const v=all.filter(i=>(filt===allLbl||C[i[3]][0]===filt)&&(i[1]+C[i[3]][0]).toLowerCase().includes(q));
- $("grid").innerHTML=v.map(i=>`<div class="card ${S.chk[i[1]]?"done":""}">${iconHtml(i)}<div class="nm">${i[1]}</div>
+ const cardHtml=i=>`<div class="card ${S.chk[i[1]]?"done":""}">${iconHtml(i)}<div class="nm">${i[1]}</div>
  <div class="row">${C[i[3]][1]} <span class="tag">${C[i[3]][0]}</span>${i[3]==="city"?" <span class=\"tag\">🏪 Bits 'n' Bobs</span>":""}</div><div class="row">${badges(i[1])}</div>${fly(i[3],i[1])}
- <button class="btn" data-n="${i[1]}">${S.chk[i[1]]?t("haveBtn"):t("markBtn")}</button></div>`).join("")||`<p class="note">${t("empty")}</p>`;
+ <button class="btn" data-n="${i[1]}">${S.chk[i[1]]?t("haveBtn"):t("markBtn")}</button></div>`;
+ const unowned=v.filter(i=>!S.chk[i[1]]),owned=v.filter(i=>S.chk[i[1]]);
+ let htmlOut=unowned.map(cardHtml).join("");
+ if(owned.length){
+  const chipsHtml=owned.map(i=>`<span class="deck-chip"><img class="ico-sm" src="https://www.torn.com/images/items/${i[4]}/small.png" alt="" onerror="this.style.display='none'">${i[1].replace(" Plushie","")}${S.qty[i[1]]!=null?" ×"+S.qty[i[1]]:""}</span>`).join("");
+  htmlOut+=`<div class="deck-wrap" style="grid-column:1/-1"><div class="deck-hdr" id="deckToggle"><div class="deck-title">${t("deckTitle")} (${owned.length})</div><span class="tag">${t("deckToggle")(deckOpen)}</span></div>${deckOpen?`<div class="deck-body"><div class="grid">${owned.map(cardHtml).join("")}</div></div>`:`<div class="deck-icons">${chipsHtml}</div>`}</div>`;
+ }
+ $("grid").innerHTML=htmlOut||`<p class="note">${t("empty")}</p>`;
+ const dt=$("deckToggle");if(dt)dt.onclick=()=>{deckOpen=!deckOpen;list()};
  $("grid").querySelectorAll(".btn").forEach(b=>b.onclick=()=>{S.chk[b.dataset.n]=!S.chk[b.dataset.n];save();list()});
- tickCd();
+ tickCd(false);
  const g=all.filter(i=>S.chk[i[1]]).length,p=Math.round(g/all.length*100);
  $("cnt").textContent=g+" / "+all.length+(tab==="P"?t("cntP"):t("cntF"));
  $("pct").textContent="· "+p+"%"+(p===100?t("full"):"");$("fill").style.width=p+"%";
@@ -435,10 +451,10 @@ function travel(){
   const its=I.filter(i=>i[3]===c).map(i=>{const s=S.stk[L(i[1])];const st=s?(s.q>0?` · ${s.q.toLocaleString()}`:" · 0"):"";const tg=s&&s.src?` [${s.src[0]}]`:"";return`<span class="tag ${S.chk[i[1]]?"q":s&&s.q===0?"sz":""}"><img class="ico-sm" src="https://www.torn.com/images/items/${i[4]}/small.png" alt="" onerror="this.style.display='none'">${i[1]}${st}${tg}</span>`}).join(" ");
   const flyingHere=Boolean(tv&&tv.arr>now&&matchDest(tv.dest,c));
   const nowArrival=flyingHere?tv.arr:(now+fm);
-  const recs=I.filter(i=>i[3]===c).map(i=>{const x=nextDep(c,i[1]);const ar=x.avgRestockMs?Math.round(x.avgRestockMs/6e4)+"m":"-";const aw=x.avgWaitMs?Math.round(x.avgWaitMs/6e4)+"m":"-";const as=x.avgSellMs?Math.round(x.avgSellMs/6e4)+"m":"-";return`<div class="pl"><span>📊 ${i[1]} (${ar}/${aw}/${as}): ${t("depart")} <b>${wib(x.d)}</b> <b class="cd" data-d="${x.d}"></b></span><span>${t("arrive")} ${wib(x.a)}</span></div>`}).join("");
+  const recs=I.filter(i=>i[3]===c).map(i=>{const x=nextDep(c,i[1]);const ar=x.avgRestockMs?Math.round(x.avgRestockMs/6e4)+"m":"-";const aw=x.avgWaitMs?Math.round(x.avgWaitMs/6e4)+"m":"-";const as=x.avgSellMs?Math.round(x.avgSellMs/6e4)+"m":"-";const depCd=x.depNow?`<b class="cd-now">${S.cfg.lang==="en"?"· now!":"· sekarang!"}</b>`:`<b class="cd" data-d="${x.d}"></b>`;return`<div class="pl"><span>📊 ${i[1]} (${ar}/${aw}/${as}): ${t("depart")} <b>${wib(x.d)}</b> ${depCd}</span><span>${t("arrive")} ${wib(x.a)}</span></div>`}).join("");
   return`<div class="card"><div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">✈️ ${dur(f)} ${t("oneWay")} · ${t("nowArr")}: <b>${wib(nowArrival)}</b></div><div class="row">${its}</div>${recs}${travelBtn(c)}</div>`;
  }).join("");
- tickCd();
+ tickCd(false);
 }
 
 function walk(o,cb){if(Array.isArray(o))o.forEach(x=>walk(x,cb));else if(o&&typeof o==="object"){cb(o);Object.values(o).forEach(v=>walk(v,cb))}}
@@ -498,27 +514,32 @@ async function fetchTravelStatus(){
   const j=await getJ("https://api.torn.com/user/?selections=travel&key="+encodeURIComponent(k));
   if(j&&j.travel){
    const dest=j.travel.destination||"",tl=Number(j.travel.time_left||0),ts=normTs(j.travel.timestamp)||Date.now()+tl*1000,dep=normTs(j.travel.departed||0);
-   const prevForeign=S.travel&&S.travel.lastForeignDest?S.travel.lastForeignDest:"";
+   const prevTravel=S.travel,prevForeign=prevTravel&&prevTravel.lastForeignDest?prevTravel.lastForeignDest:"";
    const lastForeign=(dest&&L(dest)!=="torn")?dest:prevForeign;
    S.travel={dest,left:tl,arr:tl>0?ts:0,dep,method:j.travel.method||"",lastForeignDest:lastForeign,ts:Date.now()};
    const refDest=(dest&&L(dest)!=="torn")?dest:(L(dest)==="torn"?prevForeign:"");
    const ck=refDest?Object.keys(C).find(c=>c!=="city"&&matchDest(refDest,c)):null;
-   if(ck&&dep>0&&ts>dep){
+   const prevWasAbroad=Boolean(prevTravel&&(L(prevTravel.dest)!=="torn"||prevTravel.arr>0));
+   const nowInTorn=L(dest)==="torn"&&tl===0;
+   if(ck&&tl>0&&dep>0&&ts>dep){
     const mf=methodFactor(j.travel.method),baseMin=Math.round(((ts-dep)/60000)/mf);
-    if(baseMin>=10&&baseMin<=400&&S.cfg.mins[ck]!==baseMin){
+    if(Math.abs(baseMin-C[ck][2])<=Math.max(5,C[ck][2]*0.25)&&S.cfg.mins[ck]!==baseMin){
      S.cfg.mins[ck]=baseMin;
      const inp=document.querySelector(`#mins input[data-c="${ck}"]`);if(inp)inp.value=baseMin;
      stat(t("calMsg")(C[ck][0],baseMin));
     }
    }
    save();
+   if(S.cfg.auto&&prevWasAbroad&&nowInTorn)sync(true);
   }
  }catch(e){}
 }
 
-async function sync(){
- const k=S.cfg.key.trim();if(!k)return say(t("needKey"),1);
- say(t("syncing"));
+let lastInvSync=0;
+async function sync(quiet=false){
+ const k=S.cfg.key.trim();if(!k){if(!quiet)say(t("needKey"),1);return}
+ lastInvSync=Date.now();
+ if(!quiet)say(t("syncing"));
  const map={},er=[],dbg=[],idn={};let ok=0;
  await fetchTravelStatus();
  try{const tData=await getJ("https://api.torn.com/torn/?selections=items&key="+encodeURIComponent(k));if(tData.items)for(const[id,v]of Object.entries(tData.items))idn[id]=v.name}catch(e){}
@@ -529,7 +550,7 @@ async function sync(){
    ok++;dbg.push("["+(ln.split("selections=")[1]||ln).split("&")[0]+"] "+n+" item")}
   catch(e){er.push("Err ("+e.message+")")}}
  if(ok){I.forEach(i=>{const q=map[L(i[1])]||0;S.qty[i[1]]=q;if(q>0)S.chk[i[1]]=true;else if(S.cfg.unchk)S.chk[i[1]]=false});save();go()}
- say((ok?"OK: "+ok+" | "+I.filter(i=>S.qty[i[1]]>0).length+" items":"Sync failed")+"\n"+dbg.join("\n")+(er.length?"\n"+er.join("\n"):""),er.length&&!ok);
+ if(!quiet||(er.length&&!ok))say((ok?"OK: "+ok+" | "+I.filter(i=>S.qty[i[1]]>0).length+" items":"Sync failed")+"\n"+dbg.join("\n")+(er.length?"\n"+er.join("\n"):""),er.length&&!ok);
 }
 
 function parseDurMs(v){
@@ -649,7 +670,7 @@ async function fetchStock(q){
   };
   if(pm==="auto"||pm==="yata")addReq("YATA",S.cfg.stockUrl);
   if(pm==="auto"||pm==="prom")addReq("Prometheus",S.cfg.promUrl);
-  if(k)fetchTravelStatus();
+  if(k){fetchTravelStatus();if(S.cfg.auto&&nowReq-lastInvSync>=600000)sync(true)}
   if(workerBase()){
    try{
     const wd=await syncFromWorker(true);
@@ -744,10 +765,10 @@ function setAuto(){
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.cfg.auto){wake();fetchStock(true)}});
 
 function settings(){
- ["key","urls","workerUrl","stockUrl","promUrl","provMode","useProxy","travelUrl","tick","buf"].forEach(i=>{
+ ["key","urls","workerUrl","stockUrl","promUrl","provMode","useProxy","travelUrl","tick","buf","maxBuf"].forEach(i=>{
   $(i).value=S.cfg[i]??"";
   const ev=["provMode","useProxy"].includes(i)?"onchange":"oninput";
-  $(i)[ev]=()=>{S.cfg[i]=["tick","buf"].includes(i)?Math.max(i==="tick"?1:0,+$(i).value||0):$(i).value;save();if(tab==="T")travel()};
+  $(i)[ev]=()=>{S.cfg[i]=["tick","buf","maxBuf"].includes(i)?Math.max(i==="maxBuf"?5:(i==="tick"?1:0),+$(i).value||0):$(i).value;save();if(tab==="T")travel()};
  });
  $("unchk").checked=S.cfg.unchk;$("unchk").onchange=()=>{S.cfg.unchk=$("unchk").checked;save()};
  $("mode").value=S.cfg.mode;$("mode").onchange=()=>{S.cfg.mode=$("mode").value;save();go()};
@@ -762,7 +783,7 @@ function twoStep(el,getLbl,fn){let armed=false,ti=null;el.onclick=()=>{if(!armed
 $("langBtn").onclick=()=>{S.cfg.lang=S.cfg.lang==="en"?"id":"en";filt=t("all");save();applyChrome();go()};
 $("viewBtn").onclick=()=>{S.cfg.view=S.cfg.view==="mobile"?"desktop":"mobile";save();applyChrome()};
 $("mm").onclick=()=>setMin(!$("msg").hidden);$("mc").onclick=()=>{$("mbox").hidden=true};
-$("q").oninput=list;$("sy").onclick=sync;$("sk").onclick=()=>fetchStock(false);
+$("q").oninput=list;$("sy").onclick=()=>sync(false);$("sk").onclick=()=>fetchStock(false);
 $("au").onclick=()=>{S.cfg.auto=!S.cfg.auto;save();setAuto()};
 
 $("dlLog").onclick=()=>{
