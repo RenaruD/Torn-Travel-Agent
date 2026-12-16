@@ -198,7 +198,7 @@ const TR={
   advReady:(q)=>`🟢 Stok tersedia (${q}) · siap terbang`,
   advEmpty:(arr)=>`⚠️ Jika terbang sekarang, mendarat saat jeda stok kosong (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Kalibrasi waktu terbang ${cn}: ${m} mnt (Standard)`,
-  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.5.0</b>',
+  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.5.1</b>',
   confirmAgain:"Klik lagi untuk konfirmasi",
   needKey:"Isi kunci API terlebih dahulu di tab Setelan.",syncing:"Menyinkronkan inventaris & status terbang…",
   noProvUrl:"URL YATA/Prometheus belum diisi di Setelan.",
@@ -236,7 +236,7 @@ const TR={
   advReady:(q)=>`🟢 In stock (${q}) · ready to fly`,
   advEmpty:(arr)=>`⚠️ Flying now lands during empty wait (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Calibrated ${cn} flight time: ${m} min (Standard)`,
-  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.5.0</b>',
+  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.5.1</b>',
   confirmAgain:"Click again to confirm",
   needKey:"Please enter your Torn API key in Settings first.",syncing:"Syncing inventory & flight status…",
   noProvUrl:"No YATA/Prometheus URL configured in Settings.",
@@ -339,6 +339,7 @@ function nextDep(c,n){
  const lastObs=Math.max((tr&&tr.restockAt)||0,p.last||0);
  // Arrival at least 5 minutes after restock, and before ~50% stock runs out
  const minOff=Math.max(5*6e4,bf),capMs=Math.max(minOff,(S.cfg.maxBuf||10)*6e4),maxOff=halfMs?Math.max(minOff,Math.min(halfMs*0.5,capMs)):capMs;
+ const lim=FLOWERS.has(k)?maxOff:Math.max(maxOff,15*6e4);
  const tv=S.travel,flyingHere=Boolean(tv&&tv.arr>now&&matchDest(tv.dest,c)),returning=Boolean(tv&&tv.arr>now&&L(tv.dest)==="torn");
  const effNow=returning?tv.arr:now;
  const checkArr=flyingHere?tv.arr:(effNow+fm);
@@ -351,9 +352,24 @@ function nextDep(c,n){
   const tk=S.cfg.tick*6e4;return{r:Math.ceil(targetTime/tk)*tk,tag:"tick"};
  };
  const dispRes=findNextR(now,now);
- const flyRes=findNextR(effNow,effNow+fm-maxOff);
+ const flyRes=findNextR(effNow,effNow+fm-lim);
  let nextR=dispRes.r,flyR=flyRes.r,srcTag=flyRes.tag;
- if(flyR+maxOff<effNow+fm){const kEx=Math.ceil((effNow+fm-(flyR+maxOff))/restockMs);flyR+=kEx*restockMs}
+ if(flyR+lim<effNow+fm){const kEx=Math.ceil((effNow+fm-(flyR+lim))/restockMs);flyR+=kEx*restockMs}
+ // 2 kunci jadwal, 3 alasan bergeser
+ let note="",locked=false;
+ if(k&&!flyingHere&&!returning){
+  const en=S.cfg.lang==="en",lk=(S.lock=S.lock||{})[k],pv=(S.prev=S.prev||{})[k];
+  const fresh=flyR;
+  if(lk&&lk.fm===fm&&now+fm<=lk.r+lim){flyR=lk.r;locked=true}else delete S.lock[k];
+  let why=pv&&pv.why,until=pv&&pv.until;
+  if(pv&&pv.fm===fm&&Math.abs(fresh-pv.r)>5*6e4){
+   why=srcTag==="zero"&&pv.tag!=="zero"?(en?"stock sold out":"stok habis"):lastObs!==pv.last?(en?"new restock recorded":"restock baru tercatat"):now+fm>pv.r+lim?(en?"previous slot passed":"jadwal lama terlewat"):(en?"new data":"data baru");
+   why+=", "+(en?"target moved to ":"target pindah ke ")+wib(fresh);until=now+10*6e4;
+  }
+  S.prev[k]={r:fresh,fm,tag:srcTag,last:lastObs,why,until};
+  if(!locked&&Math.max(now,flyR+minOff-fm)-now<=15*6e4){S.lock[k]={r:flyR,fm};locked=true}
+  if(why&&now<until)note=why+(locked&&flyR!==fresh?(en?" (schedule locked)":" (jadwal tetap dikunci)"):"");
+ }
  const idealArr=flyR+minOff,depNow=idealArr<effNow+fm;
  const arr=depNow?(effNow+fm):idealArr,dep=depNow?effNow:Math.max(effNow,arr-fm);
 
@@ -377,7 +393,7 @@ function nextDep(c,n){
   live={ok:false,warn:true,msg:t("advEmpty")(wib(checkArr))};
  }
 
- return{d:dep,depNow,a:arr,nextR,f,fm,avgRestockMs:restockMs,avgWaitMs:waitMs,avgSellMs:sellMs,avgHalfMs:halfMs,lastR:lastObs,srcTag,live,p,q,rng};
+ return{d:dep,depNow,a:arr,nextR,f,fm,avgRestockMs:restockMs,avgWaitMs:waitMs,avgSellMs:sellMs,avgHalfMs:halfMs,lastR:lastObs,srcTag,live,p,q,rng,note,locked};
 }
 
 function matchDest(dest,c){
@@ -415,7 +431,8 @@ function fly(c,n){
  const rtxt=`<div><b>${S.cfg.lang==="en"?"Target restock":"Target restock"}:</b> ±${wib(g.t)} (${wib(g.lo)}–${wib(g.hi)}) · ${S.cfg.lang==="en"?"confidence":"keyakinan"} <b style="color:var(--${g.conf<2?"ok":"wr"})">${cl}</b></div>`;
  const rstat=`<div class="rstat">${rtxt}<div><b>${t("avgRestock")}:</b> ${arTxt} · <b>${t("avgWait")}:</b> ${awTxt}</div><div><b>${t("avgSell")}:</b> ${asTxt} · <b>${t("lastRestock")}:</b> ${lrTxt}</div><div><b>${t("nextRestock")}:</b> ${wib(x.nextR)} WIB <b class="cd" data-d="${x.nextR}"></b></div></div>`;
  const depCd=x.depNow?`<b class="cd-now">${S.cfg.lang==="en"?"· now!":"· sekarang!"}</b>`:`<b class="cd" data-d="${x.d}"></b>`;
- return`${adv}<div class="row">✈️ ${dur(x.f)} · ${t("depart")} <b>${wib(x.d)}</b> WIB ${depCd} (${t("arrive")} ${wib(x.a)})</div>${rstat}${travelBtn(c)}`;
+ const nt=(x.locked?`<div class="adv wait">🔒 ${S.cfg.lang==="en"?"Schedule locked":"Jadwal dikunci"}</div>`:"")+(x.note?`<div class="adv warn">ℹ️ ${x.note}</div>`:"");
+ return`${adv}${nt}<div class="row">✈️ ${dur(x.f)} · ${t("depart")} <b>${wib(x.d)}</b> WIB ${depCd} (${t("arrive")} ${wib(x.a)})</div>${rstat}${travelBtn(c)}`;
 }
 
 let lastCdRefresh=0;
