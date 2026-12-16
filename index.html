@@ -198,7 +198,7 @@ const TR={
   advReady:(q)=>`🟢 Stok tersedia (${q}) · siap terbang`,
   advEmpty:(arr)=>`⚠️ Jika terbang sekarang, mendarat saat jeda stok kosong (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Kalibrasi waktu terbang ${cn}: ${m} mnt (Standard)`,
-  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.4.5</b>',
+  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.5.0</b>',
   confirmAgain:"Klik lagi untuk konfirmasi",
   needKey:"Isi kunci API terlebih dahulu di tab Setelan.",syncing:"Menyinkronkan inventaris & status terbang…",
   noProvUrl:"URL YATA/Prometheus belum diisi di Setelan.",
@@ -236,7 +236,7 @@ const TR={
   advReady:(q)=>`🟢 In stock (${q}) · ready to fly`,
   advEmpty:(arr)=>`⚠️ Flying now lands during empty wait (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Calibrated ${cn} flight time: ${m} min (Standard)`,
-  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.4.5</b>',
+  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.5.0</b>',
   confirmAgain:"Click again to confirm",
   needKey:"Please enter your Torn API key in Settings first.",syncing:"Syncing inventory & flight status…",
   noProvUrl:"No YATA/Prometheus URL configured in Settings.",
@@ -295,16 +295,13 @@ function chips(){
 }
 
 const MIN_EV=6;
-const PROF={
- "camel plushie":{w:15,s:44},"panda plushie":{w:14,s:36},"lion plushie":{w:15,s:36},"red fox plushie":{w:15,s:39},
- "monkey plushie":{w:15,s:51,a:Date.UTC(2026,11,5,6,21)},"nessie plushie":{w:16,s:59},"jaguar plushie":{w:15,s:41,a:Date.UTC(2026,11,5,6,18)},
- "stingray plushie":{w:16,s:42,a:Date.UTC(2026,11,5,6,20)},"wolverine plushie":{w:14,s:53,a:Date.UTC(2026,11,5,7,36)},"chamois plushie":{w:16,s:34,a:Date.UTC(2026,11,5,6,24)},
- "dahlia":{w:15,s:40},"banana orchid":{w:15,s:35},"crocus":{w:15,s:45},"orchid":{w:15,s:35},
- "heather":{w:15,s:38},"ceibo flower":{w:15,s:42},"edelweiss":{w:15,s:35},"cherry blossom":{w:15,s:40},
- "peony":{w:15,s:35},"tribulus omanense":{w:15,s:36},"african violet":{w:15,s:35}
-};
+const FLOWERS=new Set(I.filter(i=>i[0]==="F").map(i=>i[1].toLowerCase()));
+const PROF=Object.fromEntries(I.filter(i=>i[3]!=="city").map(i=>[i[1].toLowerCase(),i[0]==="F"?{w:60,s:275}:{w:15,s:i[1]==="Wolverine Plushie"?43:30}]));
+const gapMs=n=>(FLOWERS.has(n)?60:25)*6e4;
+const clean=(a,n)=>a.reduce((r,x)=>{if(!r.length||x-r[r.length-1]>=gapMs(n))r.push(x);return r},[]);
+const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 
-function cyc(n){const k=L(n),p=PROF[k];if(!p)return null;const o=Object.assign({},p,S.cfg.prof[k]||{}),ev=S.ev[k]||[],le=ev.length?ev[ev.length-1]:0,a=Math.max(o.a||0,le);return{w:o.w,s:o.s,C:(o.w+o.s)*6e4,a,obs:le>=(o.a||0)&&le>0}}
+function cyc(n){const k=L(n),p=PROF[k];if(!p)return null;const o=Object.assign({},p,S.cfg.prof[k]||{}),ev=clean(S.ev[k]||[],k),le=ev.length?ev[ev.length-1]:0,a=Math.max(o.a||0,le);return{w:o.w,s:o.s,C:(o.w+o.s)*6e4,a,obs:le>=(o.a||0)&&le>0}}
 function histAvg(n){
  const k=L(n),hs=S.hist[k]||[],sm=S.summary[k];
  let hSum=0,hN=0,sSum=0,sN=0,wSum=0,wN=0;
@@ -315,19 +312,21 @@ function histAvg(n){
   if(sm.avgWaitMs>6e4&&wn){wSum+=sm.avgWaitMs*wn;wN+=wn}
  }
  for(const h of hs){
-  if(h.halfMs>6e4&&h.halfMs<180*6e4){hSum+=h.halfMs;hN++}
-  if(h.sellMs>6e4&&h.sellMs<240*6e4){sSum+=h.sellMs;sN++}
+  if(h.halfMs>6e4&&h.halfMs<900*6e4){hSum+=h.halfMs;hN++}
+  if(h.sellMs>6e4&&h.sellMs<900*6e4){sSum+=h.sellMs;sN++}
   if(h.waitMs>6e4&&h.waitMs<180*6e4){wSum+=h.waitMs;wN++}
  }
  return{avgHalf:hN?hSum/hN:0,avgSell:sN?sSum/sN:0,avgWait:wN?wSum/wN:0,hN,sN,wN};
 }
 function stats(n){
- const k=L(n),a=S.ev[k]||[],ha=histAvg(n);
- if(a.length<2)return{n:a.length,last:a[a.length-1]||0,avg:0,...ha};
- let wSum=0,wTot=0;for(let i=1;i<a.length;i++){const dt=a[i]-a[i-1];if(dt<10*6e4||dt>360*6e4)continue;const wt=i;wSum+=dt*wt;wTot+=wt}
- if(!wTot)return{n:a.length,last:a[a.length-1],avg:0,...ha};
- let avg=wSum/wTot;const q=cyc(n);if(q&&a.length<MIN_EV){const r=a.length/MIN_EV;avg=avg*r+q.C*(1-r)}
- return{n:a.length,avg,last:a[a.length-1],ok:true,...ha};
+ const k=L(n),a=clean(S.ev[k]||[],k),ha=histAvg(n),last=a[a.length-1]||0;
+ const d=a.slice(1).map((x,i)=>x-a[i]).filter(x=>x<=900*6e4);
+ if(!d.length)return{n:a.length,last,avg:0,...ha};
+ let avg=median(d);
+ // plushie: jarak 2-3x lipat berarti ada restock terlewat
+ if(!FLOWERS.has(k)){const m=avg;avg=median(d.filter(x=>x<=3.5*m).map(x=>x/Math.max(1,Math.round(x/m))))}
+ const q=cyc(n);if(q&&a.length<MIN_EV){const r=a.length/MIN_EV;avg=avg*r+q.C*(1-r)}
+ return{n:a.length,avg,last,ok:true,...ha};
 }
 
 function nextDep(c,n){
@@ -336,7 +335,7 @@ function nextDep(c,n){
  const sellMs=(s&&s.avgSell)||(p.avgSell)||(q?q.s*6e4:0);
  const halfMs=(p.avgHalf)||(sellMs?sellMs*0.5:0);
  const waitMs=(p.avgWait)||(q?q.w*6e4:0);
- const restockMs=(s&&s.avgRestock)||(p.avg)||(waitMs&&sellMs?waitMs+sellMs:0)||(q?q.C:S.cfg.tick*6e4);
+ const restockMs=(p.avg)||(s&&s.avgRestock)||(waitMs&&sellMs?waitMs+sellMs:0)||(q?q.C:S.cfg.tick*6e4);
  const lastObs=Math.max((tr&&tr.restockAt)||0,p.last||0);
  // Arrival at least 5 minutes after restock, and before ~50% stock runs out
  const minOff=Math.max(5*6e4,bf),capMs=Math.max(minOff,(S.cfg.maxBuf||10)*6e4),maxOff=halfMs?Math.max(minOff,Math.min(halfMs*0.5,capMs)):capMs;
@@ -358,6 +357,11 @@ function nextDep(c,n){
  const idealArr=flyR+minOff,depNow=idealArr<effNow+fm;
  const arr=depNow?(effNow+fm):idealArr,dep=depNow?effNow:Math.max(effNow,arr-fm);
 
+ const k2=lastObs?Math.max(1,Math.round((flyR-lastObs)/restockMs)):4;
+ // menit [lebih awal, lebih lambat] dari simulasi riwayat
+ const R=FLOWERS.has(k)?[200,200]:[[9,18],[17,32],[25,40],[34,55]][Math.min(k2,4)-1];
+ const conf=FLOWERS.has(k)||k2>=3?2:k2-1;
+ const rng={t:flyR,lo:flyR-R[0]*6e4,hi:flyR+R[1]*6e4,conf};
  let live=null;
  if(s&&s.q>0){
   const curR=(tr&&tr.restockAt&&now-tr.restockAt<=Math.max(sellMs*1.5,60*6e4))?tr.restockAt:(p.last&&now-p.last<=Math.max(sellMs*1.5,60*6e4)?p.last:(s.u&&sellMs&&now-s.u<=sellMs?s.u-sellMs*0.3:0));
@@ -373,7 +377,7 @@ function nextDep(c,n){
   live={ok:false,warn:true,msg:t("advEmpty")(wib(checkArr))};
  }
 
- return{d:dep,depNow,a:arr,nextR,f,fm,avgRestockMs:restockMs,avgWaitMs:waitMs,avgSellMs:sellMs,avgHalfMs:halfMs,lastR:lastObs,srcTag,live,p,q};
+ return{d:dep,depNow,a:arr,nextR,f,fm,avgRestockMs:restockMs,avgWaitMs:waitMs,avgSellMs:sellMs,avgHalfMs:halfMs,lastR:lastObs,srcTag,live,p,q,rng};
 }
 
 function matchDest(dest,c){
@@ -407,7 +411,9 @@ function fly(c,n){
  const awTxt=x.avgWaitMs?Math.round(x.avgWaitMs/6e4)+mLbl:"-";
  const asTxt=x.avgSellMs?Math.round(x.avgSellMs/6e4)+mLbl:"-";
  const lrTxt=x.lastR?`${wib(x.lastR)} WIB · ${ageTxt(x.lastR)}`:"-";
- const rstat=`<div class="rstat"><div><b>${t("avgRestock")}:</b> ${arTxt} · <b>${t("avgWait")}:</b> ${awTxt}</div><div><b>${t("avgSell")}:</b> ${asTxt} · <b>${t("lastRestock")}:</b> ${lrTxt}</div><div><b>${t("nextRestock")}:</b> ${wib(x.nextR)} WIB <b class="cd" data-d="${x.nextR}"></b></div></div>`;
+ const g=x.rng,cl=(S.cfg.lang==="en"?["high","medium","low"]:["tinggi","sedang","rendah"])[g.conf];
+ const rtxt=`<div><b>${S.cfg.lang==="en"?"Target restock":"Target restock"}:</b> ±${wib(g.t)} (${wib(g.lo)}–${wib(g.hi)}) · ${S.cfg.lang==="en"?"confidence":"keyakinan"} <b style="color:var(--${g.conf<2?"ok":"wr"})">${cl}</b></div>`;
+ const rstat=`<div class="rstat">${rtxt}<div><b>${t("avgRestock")}:</b> ${arTxt} · <b>${t("avgWait")}:</b> ${awTxt}</div><div><b>${t("avgSell")}:</b> ${asTxt} · <b>${t("lastRestock")}:</b> ${lrTxt}</div><div><b>${t("nextRestock")}:</b> ${wib(x.nextR)} WIB <b class="cd" data-d="${x.nextR}"></b></div></div>`;
  const depCd=x.depNow?`<b class="cd-now">${S.cfg.lang==="en"?"· now!":"· sekarang!"}</b>`:`<b class="cd" data-d="${x.d}"></b>`;
  return`${adv}<div class="row">✈️ ${dur(x.f)} · ${t("depart")} <b>${wib(x.d)}</b> WIB ${depCd} (${t("arrive")} ${wib(x.a)})</div>${rstat}${travelBtn(c)}`;
 }
@@ -476,7 +482,7 @@ function travel(){
   const its=I.filter(i=>i[3]===c).map(i=>{const s=S.stk[L(i[1])];const st=s?(s.q>0?` · ${s.q.toLocaleString()}`:" · 0"):"";const tg=s&&s.src?` [${s.src[0]}]`:"";return`<span class="tag ${S.chk[i[1]]?"q":s&&s.q===0?"sz":""}"><img class="ico-sm" src="https://www.torn.com/images/items/${i[4]}/small.png" alt="" onerror="this.style.display='none'">${i[1]}${st}${tg}</span>`}).join(" ");
   const flyingHere=Boolean(tv&&tv.arr>now&&matchDest(tv.dest,c));
   const nowArrival=flyingHere?tv.arr:(now+fm);
-  const recs=I.filter(i=>i[3]===c).map(i=>{const x=nextDep(c,i[1]);const ar=x.avgRestockMs?Math.round(x.avgRestockMs/6e4)+"m":"-";const aw=x.avgWaitMs?Math.round(x.avgWaitMs/6e4)+"m":"-";const as=x.avgSellMs?Math.round(x.avgSellMs/6e4)+"m":"-";const depCd=x.depNow?`<b class="cd-now">${S.cfg.lang==="en"?"· now!":"· sekarang!"}</b>`:`<b class="cd" data-d="${x.d}"></b>`;return`<div class="pl"><span>📊 ${i[1]} (${ar}/${aw}/${as}): ${t("depart")} <b>${wib(x.d)}</b> ${depCd}</span><span>${t("arrive")} ${wib(x.a)}</span></div>`}).join("");
+  const recs=I.filter(i=>i[3]===c).map(i=>{const x=nextDep(c,i[1]);const ar=x.avgRestockMs?Math.round(x.avgRestockMs/6e4)+"m":"-";const aw=x.avgWaitMs?Math.round(x.avgWaitMs/6e4)+"m":"-";const as=x.avgSellMs?Math.round(x.avgSellMs/6e4)+"m":"-";const depCd=x.depNow?`<b class="cd-now">${S.cfg.lang==="en"?"· now!":"· sekarang!"}</b>`:`<b class="cd" data-d="${x.d}"></b>`;return`<div class="pl"><span>📊 ${i[1]} (${ar}/${aw}/${as}): ${t("depart")} <b>${wib(x.d)}</b> ${depCd}</span><span>${t("arrive")} ${wib(x.a)}${x.rng.conf>1?" ⚠️":""}</span></div>`}).join("");
   return`<div class="card"><div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">✈️ ${dur(f)} ${t("oneWay")} · ${t("nowArr")}: <b>${wib(nowArrival)}</b></div><div class="row">${its}</div>${recs}${travelBtn(c)}</div>`;
  }).join("");
  tickCd(false);
@@ -513,6 +519,14 @@ async function syncFromWorker(forcePoll=false){
  if(!r.ok)throw new Error("Worker HTTP "+r.status);
  const d=await r.json();
  if(!d||!d.ok)return d;
+const ce=S.cutEv||0,cl=S.cutLog||0,cut=Math.max(ce,cl);
+ if(d.ev)d.ev=Object.fromEntries(Object.entries(d.ev).map(([k,a])=>[k,a.filter(x=>x>ce)]));
+ if(d.hist)d.hist=Object.fromEntries(Object.entries(d.hist).map(([k,a])=>[k,a.filter(h=>h.restockAt>cut)]));
+ if(d.track)d.track=Object.fromEntries(Object.entries(d.track).filter(([,v])=>v.restockAt>cut));
+ if(ce&&d.zero)d.zero=Object.fromEntries(Object.entries(d.zero).filter(([,v])=>v>ce));
+ if(cut)delete d.summary;
+ if(S.ownLog)delete d.logs;
+ else if(cl&&d.logs){const c=wibFull(cl);d.logs=d.logs.filter(l=>/^\d/.test(l)&&l.slice(0,19)>c)}
  if(d.stk&&Object.keys(d.stk).length)S.stk=d.stk;
  if(d.stkT)S.stkT=d.stkT;
  if(d.ev)S.ev=Object.assign({},S.ev,d.ev);
@@ -575,7 +589,7 @@ async function sync(quiet=false){
    walk(j,o=>{let nm=typeof o.name==="string"?o.name:idn[o.ID??o.id??o.item_id];if(!nm)return;nm=L(nm);map[nm]=(map[nm]||0)+Number(o.quantity??o.amount??o.qty??1);n++});
    ok++;dbg.push("["+(ln.split("selections=")[1]||ln).split("&")[0]+"] "+n+" item")}
   catch(e){er.push("Err ("+e.message+")")}}
- if(ok){I.forEach(i=>{const q=map[L(i[1])]||0;S.qty[i[1]]=q;if(q>0)S.chk[i[1]]=true;else if(S.cfg.unchk)S.chk[i[1]]=false});save();go()}
+ if(ok){I.forEach(i=>{const q=map[L(i[1])]||0;if(!q&&er.length)return;S.qty[i[1]]=q;if(q>0)S.chk[i[1]]=true;else if(S.cfg.unchk)S.chk[i[1]]=false});save();go()}
  if(!quiet||(er.length&&!ok))say((ok?"OK: "+ok+" | "+I.filter(i=>S.qty[i[1]]>0).length+" items":"Sync failed")+"\n"+dbg.join("\n")+(er.length?"\n"+er.join("\n"):""),er.length&&!ok);
 }
 
@@ -641,8 +655,8 @@ function compactBrowserLogs(){
   const p=ln.split("|").map(x=>x.trim());if(p.length<4)continue;
   const k=L(p[2]),ev=p[3].toUpperCase(),st=map[k]||(map[k]={count:0,pkSum:0,pkN:0,hfSum:0,hfN:0,slSum:0,slN:0,wtSum:0,wtN:0});
   if(ev==="RESTOCK"){st.count++;const pk=Number((ln.match(/peak=(\d+)/)||[])[1]||0);if(pk){st.pkSum+=pk;st.pkN++}const wt=Number((ln.match(/wait_dur=([\d.]+)m/)||[])[1]||0);if(wt>=1&&wt<=180){st.wtSum+=wt;st.wtN++}}
-  else if(ev==="HALF_50%"){const el=Number((ln.match(/elapsed=([\d.]+)m/)||[])[1]||0);if(el>=1&&el<=180){st.hfSum+=el;st.hfN++}}
-  else if(ev==="SOLD_OUT"){const sd=Number((ln.match(/sell_dur=([\d.]+)m/)||[])[1]||0);if(sd>=1&&sd<=240){st.slSum+=sd;st.slN++}}
+  else if(ev==="HALF_50%"){const el=Number((ln.match(/elapsed=([\d.]+)m/)||[])[1]||0);if(el>=1&&el<=900){st.hfSum+=el;st.hfN++}}
+  else if(ev==="SOLD_OUT"){const sd=Number((ln.match(/sell_dur=([\d.]+)m/)||[])[1]||0);if(sd>=1&&sd<=900){st.slSum+=sd;st.slN++}}
  }
  const out=[`# Auto-summary ${wibFull(Date.now())} WIB`];
  for(const k of Object.keys(map).sort()){
@@ -700,12 +714,13 @@ async function fetchStock(q){
   if(workerBase()){
    try{
     const wd=await syncFromWorker(true);
-    if(wd&&wd.ok&&wd.stk&&Object.keys(wd.stk).length){
+    if(wd&&wd.ok&&wd.stk&&Object.keys(wd.stk).length&&Date.now()-(wd.stkT||0)<6e5){
      if(tab!=="S")go();
      const cnt=Object.keys(wd.stk).length;
      if(!q)say((S.cfg.lang==="en"?"Synced from Worker (":"Sinkron dari Worker (")+cnt+" item)");
      return stat(wd.skipped?"worker cache":"worker ok");
     }
+    if(wd&&wd.ok&&!q)say(S.cfg.lang==="en"?"Worker data is stale, fetching directly…":"Data Worker basi, mengambil langsung…",1);
    }catch(e){}
   }
   if(!reqs.length){if(!q)say(t("noProvUrl"),1);return stat("no URL")}
@@ -739,10 +754,11 @@ async function fetchStock(q){
   for(const n in merged){
    const o=S.stk[n],nw=merged[n],evTs=nw.u||Math.round(((pt||now)+now)/2);
    const tr=S.track[n]||(S.track[n]={peak:0,restockAt:0,halfAt:0,zeroAt:0});
+   if(o&&nw.u&&o.u&&nw.u<=o.u){merged[n]=o;continue}
    if(o){
     if((o.q===0&&nw.q>=50)||(nw.q-o.q>=Math.max(50,o.q*0.2))){
      const a=S.ev[n]||(S.ev[n]=[]);
-     if(!a.length||evTs-a[a.length-1]>3*6e4){
+     if(!a.length||evTs-a[a.length-1]>=gapMs(n)){
       a.push(evTs);if(a.length>30)a.shift();rs++;
       const prevZ=tr.zeroAt||S.zero[n]||0;
       const waitMs=(prevZ&&evTs>prevZ&&(evTs-prevZ)<=180*6e4)?(evTs-prevZ):0;
@@ -763,7 +779,6 @@ async function fetchStock(q){
      newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | SOLD_OUT | qty=0 | sell_dur=${tr.restockAt?Math.round((evTs-tr.restockAt)/6e4)+"m":"-"}`);
     }
    }else{
-    if(nw.q>0&&!tr.peak){tr.peak=nw.q;tr.restockAt=evTs}
     if(nw.q===0)S.zero[n]=S.zero[n]||evTs;
    }
   }
@@ -834,18 +849,18 @@ $("logFile").onchange=async e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  const txt=await f.text();
  const lines=txt.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- S.logs=lines.slice(-1000);parseSummaryLines(S.logs);save();renderLogs();
+ S.logs=lines.slice(-1000);S.ownLog=true;parseSummaryLines(S.logs);save();renderLogs();
  if(isLocal()&&location.protocol.startsWith("http")){
   fetch("/api/logs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lines:S.logs,mode:"replace"})}).catch(()=>{});
  }
  e.target.value="";
 };
 twoStep($("clrLog"),()=>t("clrLog"),()=>{
- S.logs=[];S.hist={};S.track={};S.summary={};save();renderLogs();
+ S.logs=[];S.hist={};S.track={};S.summary={};S.cutLog=Date.now();S.ownLog=false;save();renderLogs();
  if(workerBase())fetch(workerBase()+"/api/logs",{method:"DELETE"}).catch(()=>{});
  if(isLocal()&&location.protocol.startsWith("http"))fetch("/api/logs",{method:"DELETE"}).catch(()=>{});
 });
-twoStep($("clr"),()=>t("clr"),()=>{S.ev={};S.zero={};S.hist={};S.track={};save();go();stat("cleared")});
+twoStep($("clr"),()=>t("clr"),()=>{S.ev={};S.zero={};S.hist={};S.track={};S.cutEv=Date.now();save();go();stat("cleared")});
 twoStep($("rst"),()=>t("rst"),()=>{S.chk={};save();go()});
 $("defs").onclick=()=>{const k=S.cfg.key,lg=S.cfg.lang,vw=S.cfg.view;S.cfg=JSON.parse(JSON.stringify(DEF));S.cfg.key=k;S.cfg.lang=lg;S.cfg.view=vw;save();settings();applyChrome();go()};
 

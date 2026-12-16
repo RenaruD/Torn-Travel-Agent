@@ -15,6 +15,8 @@ const TRACK_ITEMS = [
   "edelweiss", "cherry blossom", "peony", "tribulus omanense", "african violet"
 ];
 const TRACK_SET = new Set(TRACK_ITEMS);
+const FLOWERS = new Set(["dahlia","banana orchid","crocus","orchid","heather","ceibo flower","edelweiss","cherry blossom","peony","tribulus omanense","african violet"]);
+const gapMs = n => (FLOWERS.has(n) ? 60 : 25) * 60000;
 const STATE_KEY = "torn_tracker_state_v1";
 const MIN_POLL_MS = 45000;
 
@@ -124,10 +126,10 @@ function compactLogs(S) {
       if (wt >= 1 && wt <= 180) { st.wtSum += wt; st.wtN++; }
     } else if (ev === "HALF_50%") {
       const el = Number((ln.match(/elapsed=([\d.]+)m/) || [])[1] || 0);
-      if (el >= 1 && el <= 180) { st.hfSum += el; st.hfN++; }
+      if (el >= 1 && el <= 900) { st.hfSum += el; st.hfN++; }
     } else if (ev === "SOLD_OUT") {
       const sd = Number((ln.match(/sell_dur=([\d.]+)m/) || [])[1] || 0);
-      if (sd >= 1 && sd <= 240) { st.slSum += sd; st.slN++; }
+      if (sd >= 1 && sd <= 900) { st.slSum += sd; st.slN++; }
     }
   }
   const out = [`# Auto-summary ${wibFull(Date.now())} WIB`];
@@ -209,6 +211,7 @@ async function runPoll(env, force = false) {
   for (const n in merged) {
     const o = S.stk[n];
     const nw = merged[n];
+    if (o && nw.u && o.u && nw.u <= o.u) { merged[n] = o; continue; }
     const evTs = nw.u || now;
     const tr = S.track[n] || (S.track[n] = { peak: 0, restockAt: 0, halfAt: 0, zeroAt: 0 });
     if (!o || o.q !== nw.q || o.u !== nw.u) changed = true;
@@ -216,7 +219,7 @@ async function runPoll(env, force = false) {
     if (o) {
       if ((o.q === 0 && nw.q >= 50) || (nw.q - o.q >= Math.max(50, o.q * 0.2))) {
         const a = S.ev[n] || (S.ev[n] = []);
-        if (!a.length || evTs - a[a.length - 1] > 3 * 60000) {
+        if (!a.length || evTs - a[a.length - 1] >= gapMs(n)) {
           a.push(evTs);
           if (a.length > 30) a.shift();
           const prevZ = tr.zeroAt || S.zero[n] || 0;
@@ -238,7 +241,6 @@ async function runPoll(env, force = false) {
         newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | SOLD_OUT | qty=0 | sell_dur=${tr.restockAt ? Math.round((evTs - tr.restockAt) / 60000) + "m" : "-"}`);
       }
     } else {
-      if (nw.q > 0 && !tr.peak) { tr.peak = nw.q; tr.restockAt = evTs; }
       if (nw.q === 0) S.zero[n] = S.zero[n] || evTs;
     }
   }
