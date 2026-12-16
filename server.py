@@ -92,12 +92,12 @@ def compact_log_file():
                     st["peak_n"] += 1
             elif ev == "HALF_50%":
                 el = _num(r"elapsed=([\d.]+)m", line)
-                if el and 1 <= el <= 180:
+                if el and 1 <= el <= 900:
                     st["half_sum"] += el
                     st["half_n"] += 1
             elif ev == "SOLD_OUT":
                 sd = _num(r"sell_dur=([\d.]+)m", line)
-                if sd and 1 <= sd <= 240:
+                if sd and 1 <= sd <= 900:
                     st["sell_sum"] += sd
                     st["sell_n"] += 1
 
