@@ -14,7 +14,7 @@ const TRACK_ITEMS = [
   "dahlia", "banana orchid", "crocus", "orchid", "heather", "ceibo flower",
   "edelweiss", "cherry blossom", "peony", "tribulus omanense", "african violet"
 ];
-const TRACK_SET = new Set(TRACK_ITEMS);
+const TRACK_SET = new Set([...TRACK_ITEMS, "xanax@can", "xanax@jap", "xanax@sou", "xanax@uni"]);
 const FLOWERS = new Set(["dahlia","banana orchid","crocus","orchid","heather","ceibo flower","edelweiss","cherry blossom","peony","tribulus omanense","african violet"]);
 const gapMs = n => (FLOWERS.has(n) ? 60 : 25) * 60000;
 const STATE_KEY = "torn_tracker_state_v1";
@@ -25,7 +25,7 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, X-Admin-Token"
 };
-const ALLOWED_PROXY_HOSTS = new Set(["api.torn.com", "yata.yt", "api.prombot.co.uk"]);
+const ALLOWED_PROXY_HOSTS = new Set(["yata.yt", "api.prombot.co.uk"]);
 
 function jsonResp(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -58,16 +58,18 @@ function walk(o, cb) {
   }
 }
 
+const XC=["can","jap","sou","uni"];
+const ccOf=v=>{const s=String(v||"").toLowerCase();return XC.find(c=>c===s)||(s.includes("canada")?"can":s.includes("japan")?"jap":s.includes("south africa")?"sou":s.includes("kingdom")?"uni":"")};
 function parseStock(j, src) {
   const out = {};
   const rootTs = normTs(j.timestamp || j.update || j.updated || j.last_updated || 0);
   let maxU = rootTs;
 
-  const extract = (o, cTs) => {
+  const extract=(o,cTs,cc)=>{
     const nm = o.name || o.item_name;
     if (typeof nm !== "string") return;
-    const k = nm.toLowerCase();
-    if (!TRACK_SET.has(k)) return;
+    let k=nm.toLowerCase();
+    if(k==="xanax"){const x=cc||ccOf(o.country||o.country_name);if(!x)return;k="xanax@"+x}else if(!TRACK_SET.has(k))return;
     const q = o.quantity ?? o.stock ?? o.amount;
     if (q == null) return;
     const u = normTs(o.update || o.updated || o.last_updated || o.timestamp || cTs);
@@ -83,13 +85,13 @@ function parseStock(j, src) {
 
   const roots = [j.stocks, j.countries, j.data, j].filter(x => x && typeof x === "object" && !Array.isArray(x));
   for (const rt of roots) {
-    for (const cv of Object.values(rt)) {
+    for (const [ck, cv] of Object.entries(rt)) {
       if (!cv || typeof cv !== "object") continue;
       const cTs = normTs(cv.update || cv.updated || cv.last_updated || cv.timestamp || rootTs);
       if (cTs > maxU) maxU = cTs;
       const arr = Array.isArray(cv) ? cv : Array.isArray(cv.stocks) ? cv.stocks : Array.isArray(cv.items) ? cv.items : null;
       if (arr) {
-        for (const o of arr) if (o && typeof o === "object") extract(o, cTs);
+        for (const o of arr) if (o && typeof o === "object") extract(o,cTs,ccOf(ck)||ccOf(cv.country||cv.name));
       }
     }
   }
@@ -159,6 +161,27 @@ async function loadState(env) {
   }
 }
 
+function trackAbroad(S, j) {
+  const A = S.abroad || (S.abroad = {});
+  for (const [cc, cv] of Object.entries(j.stocks || {})) {
+    const u = normTs(cv.update);
+    for (const o of cv.stocks || []) {
+      const k = o.id + "@" + cc, q = Number(o.quantity) || 0;
+      const a = A[k];
+      if (!a) { A[k] = { q, u, r: [], v: 0 }; continue; }
+      if (u <= a.u) continue;
+      const d = q - a.q;
+      if (d >= Math.max(20, a.q * 0.2)) {
+        if (!a.r.length || u - a.r[a.r.length - 1] >= 25 * 60000) a.r = [...a.r, u].slice(-10);
+      } else if (d < 0 && q > 0) {
+        const rate = -d / ((u - a.u) / 60000);
+        a.v = a.v ? a.v * 0.7 + rate * 0.3 : rate;
+      }
+      a.q = q; a.u = u;
+    }
+  }
+}
+
 async function runPoll(env, force = false) {
   const S = await loadState(env);
   const now = Date.now();
@@ -176,7 +199,9 @@ async function runPoll(env, force = false) {
     reqs.map(async r => {
       const resp = await fetch(r.url, { headers: { "User-Agent": "TornTrackerWorker/1.0", Accept: "application/json" } });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
-      return { name: r.name, data: parseStock(await resp.json(), r.name) };
+      const j = await resp.json();
+      if (r.name === "YATA") trackAbroad(S, j);
+      return { name: r.name, data: parseStock(j, r.name) };
     })
   );
 
@@ -253,7 +278,7 @@ async function runPoll(env, force = false) {
   S.stk = merged;
   S.stkT = now;
 
-  if (env.TORN_KV && (changed || force)) {
+  if (env.TORN_KV && force) {
     await env.TORN_KV.put(STATE_KEY, JSON.stringify(S));
   }
   return { ok: true, state: S };

@@ -126,8 +126,19 @@ class TornTrackerHandler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
+    def _local(self):
+        """Tolak permintaan /api dari website lain atau host selain localhost."""
+        ok = (f"localhost:{PORT}", f"127.0.0.1:{PORT}")
+        origin = self.headers.get("Origin")
+        if self.headers.get("Host") in ok and (not origin or urlparse(origin).netloc in ok):
+            return True
+        self._send_json(403, {"error": "Forbidden"})
+        return False
+
     def do_GET(self):
         parsed = urlparse(self.path)
+        if parsed.path.startswith("/api/") and not self._local():
+            return
         if parsed.path == "/api/health":
             self._send_json(200, {"ok": True, "proxy": True, "log_file": os.path.basename(LOG_FILE), "max_mb": 10})
             return
@@ -161,7 +172,7 @@ class TornTrackerHandler(SimpleHTTPRequestHandler):
                 self._send_json(400, {"error": "Parameter 'url' wajib diisi."})
                 return
             t_parsed = urlparse(target)
-            if t_parsed.scheme not in ALLOWED_SCHEMES or not t_parsed.netloc:
+            if t_parsed.scheme not in ALLOWED_SCHEMES or t_parsed.hostname not in ("yata.yt", "api.prombot.co.uk"):
                 self._send_json(400, {"error": "URL tidak valid."})
                 return
 
@@ -178,14 +189,12 @@ class TornTrackerHandler(SimpleHTTPRequestHandler):
                     ctype = resp.headers.get("Content-Type", "application/json; charset=utf-8")
                     self.send_response(resp.status)
                     self.send_header("Content-Type", ctype)
-                    self.send_header("Access-Control-Allow-Origin", "*")
                     self.end_headers()
                     self.wfile.write(body)
             except HTTPError as err:
                 body = err.read()
                 self.send_response(err.code)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
-                self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
                 self.wfile.write(body or json.dumps({"error": f"HTTP {err.code}"}).encode())
             except URLError as err:
@@ -197,6 +206,8 @@ class TornTrackerHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
+        if not self._local():
+            return
         parsed = urlparse(self.path)
         if parsed.path == "/api/logs":
             length = int(self.headers.get("Content-Length", "0") or "0")
@@ -227,6 +238,8 @@ class TornTrackerHandler(SimpleHTTPRequestHandler):
         self._send_json(404, {"error": "Not found"})
 
     def do_DELETE(self):
+        if not self._local():
+            return
         parsed = urlparse(self.path)
         if parsed.path == "/api/logs":
             if os.path.exists(LOG_FILE):
@@ -239,7 +252,6 @@ class TornTrackerHandler(SimpleHTTPRequestHandler):
         data = json.dumps(payload).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
         self.wfile.write(data)
 

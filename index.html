@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.torn.com; connect-src 'self' https://api.torn.com https://yata.yt https://api.prombot.co.uk https://torn-travel-agent.serveraldi.workers.dev; base-uri 'none'; form-action 'none'">
 <title>Torn Tracker</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f1220"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -79,6 +80,10 @@ input:disabled{opacity:.65;cursor:not-allowed}
  <div class="tools"><input id="q"></div><div class="tools" id="chips"></div>
  <div class="grid" id="grid"></div>
 </section>
+
+<section id="xan" hidden><div class="grid" id="xg"></div></section>
+
+<section id="prf" hidden><div class="box"><div class="g2"><div><span class="lbl" id="lblCap" style="margin-top:0"></span><input id="cap" type="number" min="1"></div><div><span class="lbl" id="lblFee" style="margin-top:0"></span><select id="fee"><option value="5">5%</option><option value="15">15% (anonim)</option></select></div></div><div class="tools" style="margin:10px 0 0"><button class="b" id="pr"></button></div><p class="note" id="pmsg"></p></div><div class="grid" id="pg"></div></section>
 
 <section id="trv" hidden>
  <div class="box"><div class="g2"><div><span class="lbl" id="lblClk"></span><div id="clk" style="font-size:21px;font-weight:700"></div></div><div><span class="lbl" id="lblProv"></span><div id="provStat" style="font-size:13.5px;font-weight:600;padding-top:4px">-</div></div><div><span class="lbl" id="lblFly"></span><div id="flyStat" style="font-size:13.5px;font-weight:600;padding-top:4px">-</div></div></div>
@@ -161,7 +166,7 @@ try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
 S.cfg=Object.assign({},DEF,S.cfg);
 if(/selections=inventory&key=\{KEY\}/.test(S.cfg.urls.replace(/^#.*$/gm,""))&&!S.cfg.urls.includes("/v2/user/inventory"))S.cfg.urls=DEF.urls;
 S.cfg.mins=Object.assign({},S.cfg.mins);for(const c of Object.keys(S.cfg.mins)){if(!C[c]||Math.abs(S.cfg.mins[c]-C[c][2])>Math.max(5,C[c][2]*0.25))delete S.cfg.mins[c]}S.cfg.prof=Object.assign({},S.cfg.prof);
-const TRACK_SET=new Set(I.map(i=>i[1].toLowerCase()));
+const TRACK_SET=new Set([...I.map(i=>i[1].toLowerCase()),...["can","jap","sou","uni"].map(c=>"xanax@"+c)]);
 S.ev=S.ev||{};S.zero=S.zero||{};S.track=S.track||{};S.hist=S.hist||{};S.summary=S.summary||{};S.logs=Array.isArray(S.logs)?S.logs:[];S.provInfo=S.provInfo||{};
 let tab="P",filt="Semua",nextAutoAt=0,deckOpen=false;
 
@@ -198,7 +203,7 @@ const TR={
   advReady:(q)=>`🟢 Stok tersedia (${q}) · siap terbang`,
   advEmpty:(arr)=>`⚠️ Jika terbang sekarang, mendarat saat jeda stok kosong (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Kalibrasi waktu terbang ${cn}: ${m} mnt (Standard)`,
-  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.5.1</b>',
+  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.7.0</b>',
   confirmAgain:"Klik lagi untuk konfirmasi",
   needKey:"Isi kunci API terlebih dahulu di tab Setelan.",syncing:"Menyinkronkan inventaris & status terbang…",
   noProvUrl:"URL YATA/Prometheus belum diisi di Setelan.",
@@ -236,7 +241,7 @@ const TR={
   advReady:(q)=>`🟢 In stock (${q}) · ready to fly`,
   advEmpty:(arr)=>`⚠️ Flying now lands during empty wait (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Calibrated ${cn} flight time: ${m} min (Standard)`,
-  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.5.1</b>',
+  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.7.0</b>',
   confirmAgain:"Click again to confirm",
   needKey:"Please enter your Torn API key in Settings first.",syncing:"Syncing inventory & flight status…",
   noProvUrl:"No YATA/Prometheus URL configured in Settings.",
@@ -281,11 +286,11 @@ function applyChrome(){
 }
 
 function tabs(){
- const defs=[["P","🧸",t("tabs").P],["F","🌸",t("tabs").F],["T","✈️",t("tabs").T],["S","⚙️",t("tabs").S]];
+ const defs=[["P","🧸",t("tabs").P],["F","🌸",t("tabs").F],["X","💊","Xanax"],["M","💰","Profit"],["T","✈️",t("tabs").T],["S","⚙️",t("tabs").S]];
  $("tabs").innerHTML=defs.map(x=>`<button class="tab ${x[0]===tab?"on":""}" data-t="${x[0]}" title="${x[2]}" aria-label="${x[2]}">${x[0]===tab?x[1]+" "+x[2]:x[1]}</button>`).join("");
  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;filt=t("all");go()});
 }
-function go(){tabs();$("list").hidden=!(tab==="P"||tab==="F");$("trv").hidden=tab!=="T";$("set").hidden=tab!=="S";if(tab==="P"||tab==="F"){chips();list()}if(tab==="T")travel();if(tab==="S")renderLogs()}
+function go(){tabs();$("list").hidden=!(tab==="P"||tab==="F");$("trv").hidden=tab!=="T";$("xan").hidden=tab!=="X";if(tab==="X")xan();$("prf").hidden=tab!=="M";if(tab==="M"){prf();loadProfit()}$("set").hidden=tab!=="S";if(tab==="P"||tab==="F"){chips();list()}if(tab==="T")travel();if(tab==="S")renderLogs()}
 function chips(){
  const allLbl=t("all");
  const cs=[allLbl,...new Set(I.filter(i=>i[0]===tab).map(i=>C[i[3]][0]))];
@@ -339,7 +344,7 @@ function nextDep(c,n){
  const lastObs=Math.max((tr&&tr.restockAt)||0,p.last||0);
  // Arrival at least 5 minutes after restock, and before ~50% stock runs out
  const minOff=Math.max(5*6e4,bf),capMs=Math.max(minOff,(S.cfg.maxBuf||10)*6e4),maxOff=halfMs?Math.max(minOff,Math.min(halfMs*0.5,capMs)):capMs;
- const lim=FLOWERS.has(k)?maxOff:Math.max(maxOff,15*6e4);
+ const lim=FLOWERS.has(k)?Math.max(maxOff,60*6e4):Math.max(maxOff,15*6e4);
  const tv=S.travel,flyingHere=Boolean(tv&&tv.arr>now&&matchDest(tv.dest,c)),returning=Boolean(tv&&tv.arr>now&&L(tv.dest)==="torn");
  const effNow=returning?tv.arr:now;
  const checkArr=flyingHere?tv.arr:(effNow+fm);
@@ -463,7 +468,76 @@ function iconHtml(i){
  return`<div class="emo"><img class="ico" src="https://www.torn.com/images/items/${i[4]}/large.png" alt="${esc(i[1])}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'"><span class="fb" style="display:none">${i[2]}</span></div>`;
 }
 
+function xan(){
+ const val=c=>S.stk["xanax@"+c]||{};
+ const cs=["can","jap","sou","uni"].sort((a,b)=>(val(b).q>0)-(val(a).q>0)||(val(a).c||1e12)-(val(b).c||1e12));
+ $("xg").innerHTML=cs.map(c=>`<div class="card">${iconHtml([0,"Xanax","💊",c,206])}<div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">${badges("Xanax@"+c)||t("noData")}</div>${fly(c,"Xanax@"+c)}</div>`).join("");
+ tickCd(false);
+}
+const PF={rows:[],t:0,busy:false,msg:""};
+const hx=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const money=v=>(v<0?"-$":"$")+Math.abs(Math.round(v)).toLocaleString("en-US");
+const L2=(id,en)=>S.cfg.lang==="en"?en:id;
+const capv=()=>Math.max(1,+S.cfg.cap||19);
+const rate=(r,price)=>{const p=(price*(1-(+S.cfg.fee||5)/100)-r.cost)*capv();return{p,h:p/(2*mins(r.c)*parseFloat(S.cfg.mode)/60)}};
+async function loadProfit(force){
+ if(PF.busy||(!force&&Date.now()-PF.t<6e5))return;
+ const k=S.cfg.key.trim();
+ if(!k){PF.msg=t("needKey");prf();return}
+ PF.busy=true;PF.msg=L2("Mengambil harga…","Loading prices…");prf();
+ try{
+  if(workerBase()){try{await syncFromWorker()}catch(e){}}
+  const y=await getJ(effCfgUrl("stockUrl"));
+  const j=await getJ("https://api.torn.com/torn/?selections=items&key="+encodeURIComponent(k));
+  if(j.error)throw new Error(j.error.error);
+  const skip=new Set(I.map(i=>L(i[1]))),all=[];
+  for(const[c,cv]of Object.entries(y.stocks||{})){
+   if(!C[c])continue;
+   for(const o of cv.stocks||[]){
+    const it=j.items[o.id];if(!it||skip.has(L(o.name)))continue;
+    const r={id:Number(o.id),c,name:String(o.name),q:Number(o.quantity)||0,cost:Number(o.cost)||0,u:normTs(cv.update),avg:Number(it.market_value)||0};
+    if(r.avg>r.cost)all.push(r);
+   }
+  }
+  const top=all.sort((a,b)=>rate(b,b.avg).h-rate(a,a.avg).h).slice(0,15),low={};
+  for(const r of top){
+   if(!(r.id in low)){
+    low[r.id]=null;
+    try{const m=await getJ("https://api.torn.com/v2/market/"+r.id+"/itemmarket?key="+encodeURIComponent(k));low[r.id]=m.itemmarket?.listings?.[0]||null}catch(e){}
+   }
+   r.low=Number(low[r.id]?.price)||0;r.amt=Number(low[r.id]?.amount)||0;
+  }
+  PF.rows=top;PF.t=Date.now();
+  PF.msg=top.some(r=>!r.low)?L2("Sebagian harga terendah gagal diambil (cek izin key: market itemmarket). Item itu memakai harga rata-rata.","Some lowest prices failed (check key access: market itemmarket). Average price used for those."):L2("Diperbarui ","Updated ")+wib(PF.t)+" WIB";
+ }catch(e){PF.msg="Error: "+e.message}
+ PF.busy=false;prf();
+}
+// kapan terbang: stok bertahan sampai tiba, atau tunggu restock berikutnya
+function when(r){
+ const now=Date.now(),f=mins(r.c)*parseFloat(S.cfg.mode)*6e4,h=(S.abroad||{})[r.id+"@"+r.c]||{r:[],v:0},cap=capv();
+ const left=h.v?r.q-h.v*((now+f-r.u)/6e4):null;
+ if(r.q>=cap&&left!==null&&left>=cap)return["",L2("🟢 Terbang sekarang, perkiraan stok saat tiba masih ±","🟢 Fly now, est. stock on arrival ±")+Math.round(left).toLocaleString()];
+ const a=h.r,d=a.slice(1).map((x,i)=>x-a[i]);
+ if(d.length>=2){
+  const cy=median(d),last=a[a.length-1];
+  const nx=last+Math.max(1,Math.ceil((now+f-5*6e4-last)/cy))*cy,dep=Math.max(now,nx+5*6e4-f);
+  return["wait",L2("🕒 Berangkat ","🕒 Depart ")+wib(dep)+" WIB, "+L2("tiba ","arrive ")+wib(dep+f)+L2(" (perkiraan kasar)"," (rough estimate)")];
+ }
+ return["warn",r.q>=cap?L2("⚠️ Stok ada sekarang, riwayat belum cukup untuk memperkirakan saat tiba","⚠️ In stock now, not enough history to predict arrival"):L2("⚠️ Stok kurang, riwayat restock belum cukup","⚠️ Not enough stock, restock history still too short")];
+}
+function prf(){
+ $("lblCap").textContent=L2("Kapasitas bawaan","Carry capacity");$("lblFee").textContent=L2("Pajak market","Market fee");$("pr").textContent=L2("🔄 Perbarui harga","🔄 Refresh prices");
+ $("pmsg").textContent=PF.msg;
+ $("pg").innerHTML=PF.rows.map(r=>({r,x:rate(r,r.low||r.avg)})).sort((a,b)=>b.x.h-a.x.h).map(({r,x},n)=>{
+  const w=when(r);
+  return`<div class="card"><div class="nm">${n+1}. ${hx(r.name)}</div><div class="row">${C[r.c][1]} ${C[r.c][0]} · ✈️ ${dur(2*mins(r.c)*parseFloat(S.cfg.mode))} ${L2("pulang-pergi","round trip")}</div>
+  <div class="rstat"><div><b>${money(x.h)} / ${L2("jam","hour")}</b> · total ${money(x.p)}</div><div>${L2("Beli","Buy")} ${money(r.cost)} → ${r.low?L2("terendah ","lowest ")+money(r.low)+" (×"+r.amt+")":L2("rata-rata ","average ")+money(r.avg)}</div><div>${L2("Modal","Capital")} ${money(r.cost*capv())} · ${L2("stok","stock")} ${r.q.toLocaleString()} (${ageTxt(r.u)})</div></div>
+  <div class="adv ${w[0]}">${w[1]}</div>${travelBtn(r.c)}</div>`}).join("");
+ tickCd(false);
+}
 function list(){
+ if(tab==="X")return xan();
+ if(tab==="M")return prf();
  const q=$("q").value.toLowerCase(),all=I.filter(i=>i[0]===tab),allLbl=t("all");
  const v=all.filter(i=>(filt===allLbl||C[i[3]][0]===filt)&&(i[1]+C[i[3]][0]).toLowerCase().includes(q));
  const cardHtml=i=>`<div class="card ${S.chk[i[1]]?"done":""}">${iconHtml(i)}<div class="nm">${i[1]}</div>
@@ -510,7 +584,10 @@ const isLocal=()=>["localhost","127.0.0.1",""].includes(location.hostname);
 const effCfgUrl=k=>String((S.cfg.customUrls?S.cfg[k]:DEF[k])||"").trim();
 const workerBase=()=>effCfgUrl("workerUrl").replace(/\/+$/,"");
 const proxyBase=()=>{const wb=workerBase();if(wb)return wb+"/api/proxy?url=";if(isLocal()&&location.protocol.startsWith("http"))return"/api/proxy?url=";return""};
+const isTorn=u=>{try{const x=new URL(u);return x.protocol==="https:"&&x.hostname==="api.torn.com"}catch(e){return false}};
 async function getJ(u){
+ if(isTorn(u)){const r=await fetch(u,{referrerPolicy:"no-referrer"});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+ if(/[?&]key=/i.test(u))throw new Error("API key hanya untuk api.torn.com");
  const mode=S.cfg.useProxy||"auto",pb=proxyBase();
  if(mode==="on"&&pb){
   const r=await fetch(pb+encodeURIComponent(u));
@@ -530,13 +607,21 @@ async function getJ(u){
   throw err;
  }
 }
+const num=v=>Number(v)||0;
+const nums=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k,num(v)]));
+const safe=(o,f)=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>TRACK_SET.has(k)).map(([k,v])=>[k,f(v)]));
 async function syncFromWorker(forcePoll=false){
  const wb=workerBase();if(!wb)return null;
  const r=await fetch(wb+"/api/public");
  if(!r.ok)throw new Error("Worker HTTP "+r.status);
  const d=await r.json();
  if(!d||!d.ok)return d;
-const ce=S.cutEv||0,cl=S.cutLog||0,cut=Math.max(ce,cl);
+ d.ev=safe(d.ev,a=>Array.isArray(a)?a.map(num).filter(Boolean):[]);
+ d.zero=safe(d.zero,num);d.track=safe(d.track,nums);
+ d.hist=safe(d.hist,a=>Array.isArray(a)?a.map(nums):[]);d.summary=safe(d.summary,nums);
+ if(Array.isArray(d.logs))d.logs=d.logs.filter(l=>typeof l==="string");
+ if(d.abroad)S.abroad=Object.fromEntries(Object.entries(d.abroad).map(([k,a])=>[k,{r:(a.r||[]).map(num).filter(Boolean),v:num(a.v)}]));
+ const ce=S.cutEv||0,cl=S.cutLog||0,cut=Math.max(ce,cl);
  if(d.ev)d.ev=Object.fromEntries(Object.entries(d.ev).map(([k,a])=>[k,a.filter(x=>x>ce)]));
  if(d.hist)d.hist=Object.fromEntries(Object.entries(d.hist).map(([k,a])=>[k,a.filter(h=>h.restockAt>cut)]));
  if(d.track)d.track=Object.fromEntries(Object.entries(d.track).filter(([,v])=>v.restockAt>cut));
@@ -544,15 +629,13 @@ const ce=S.cutEv||0,cl=S.cutLog||0,cut=Math.max(ce,cl);
  if(cut)delete d.summary;
  if(S.ownLog)delete d.logs;
  else if(cl&&d.logs){const c=wibFull(cl);d.logs=d.logs.filter(l=>/^\d/.test(l)&&l.slice(0,19)>c)}
- if(d.stk&&Object.keys(d.stk).length)S.stk=d.stk;
- if(d.stkT)S.stkT=d.stkT;
- if(d.ev)S.ev=Object.assign({},S.ev,d.ev);
+ for(const[k,a]of Object.entries(d.ev))S.ev[k]=[...new Set([...(S.ev[k]||[]),...a])].sort((x,y)=>x-y).slice(-30);
+ const newer=v=>v?Math.max(v.restockAt||0,v.zeroAt||0):0;
+ for(const[k,v]of Object.entries(d.track))if(newer(v)>=newer(S.track[k]))S.track[k]=v;
  if(d.zero)S.zero=Object.assign({},S.zero,d.zero);
- if(d.track)S.track=Object.assign({},S.track,d.track);
  if(d.hist)S.hist=Object.assign({},S.hist,d.hist);
  if(d.summary)S.summary=Object.assign({},S.summary,d.summary);
  if(Array.isArray(d.logs)&&d.logs.length)S.logs=d.logs.slice(-1000);
- if(d.provInfo)S.provInfo=d.provInfo;
  save();
  return d;
 }
@@ -601,7 +684,7 @@ async function sync(quiet=false){
  await fetchTravelStatus();
  try{const tData=await getJ("https://api.torn.com/torn/?selections=items&key="+encodeURIComponent(k));if(tData.items)for(const[id,v]of Object.entries(tData.items))idn[id]=v.name}catch(e){}
  for(const ln of S.cfg.urls.split("\n").map(s=>s.trim()).filter(s=>s&&s[0]!=="#")){
-  try{const j=await getJ(ln.replace("{KEY}",encodeURIComponent(k)));if(j.error){er.push("API: "+(j.error.error||JSON.stringify(j.error)));continue}
+  try{if(ln.includes("{KEY}")&&!isTorn(ln))throw new Error("{KEY} hanya untuk api.torn.com");const j=await getJ(ln.replace("{KEY}",encodeURIComponent(k)));if(j.error){er.push("API: "+(j.error.error||JSON.stringify(j.error)));continue}
    let n=0;
    walk(j,o=>{let nm=typeof o.name==="string"?o.name:idn[o.ID??o.id??o.item_id];if(!nm)return;nm=L(nm);map[nm]=(map[nm]||0)+Number(o.quantity??o.amount??o.qty??1);n++});
    ok++;dbg.push("["+(ln.split("selections=")[1]||ln).split("&")[0]+"] "+n+" item")}
@@ -614,12 +697,14 @@ function parseDurMs(v){
  const n=Number(v);if(!n||!isFinite(n))return 0;
  return n<500?n*6e4:n<86400?n*1000:0;
 }
+const XC=["can","jap","sou","uni"];
+const ccOf=v=>{const s=String(v||"").toLowerCase();return XC.find(c=>c===s)||(s.includes("canada")?"can":s.includes("japan")?"jap":s.includes("south africa")?"sou":s.includes("kingdom")?"uni":"")};
 function parseStock(j,src){
  const out={},rootTs=normTs(j.timestamp||j.update||j.updated||j.last_updated||0);
  let maxU=rootTs;
- const extract=(o,cTs)=>{
+ const extract=(o,cTs,cc)=>{
   const nm=o.name||o.item_name;if(typeof nm!=="string")return;
-  const k=L(nm);if(!TRACK_SET.has(k))return;
+  let k=L(nm);if(k==="xanax"){const x=cc||ccOf(o.country||o.country_name);if(!x)return;k="xanax@"+x}else if(!TRACK_SET.has(k))return;
   const q=o.quantity??o.stock??o.amount;if(q==null)return;
   const u=normTs(o.update||o.updated||o.last_updated||o.timestamp||cTs);
   if(u>maxU)maxU=u;
@@ -631,12 +716,12 @@ function parseStock(j,src){
  };
  const roots=[j.stocks,j.countries,j.data,j].filter(x=>x&&typeof x==="object"&&!Array.isArray(x));
  for(const rt of roots){
-  for(const[,cv]of Object.entries(rt)){
+  for(const[ck,cv]of Object.entries(rt)){
    if(!cv||typeof cv!=="object")continue;
    const cTs=normTs(cv.update||cv.updated||cv.last_updated||cv.timestamp||rootTs);
    if(cTs>maxU)maxU=cTs;
    const arr=Array.isArray(cv)?cv:Array.isArray(cv.stocks)?cv.stocks:Array.isArray(cv.items)?cv.items:null;
-   if(arr)for(const o of arr)if(o&&typeof o==="object")extract(o,cTs);
+   if(arr)for(const o of arr)if(o&&typeof o==="object")extract(o,cTs,ccOf(ck)||ccOf(cv.country||cv.name));
   }
  }
  if(!Object.keys(out).length)walk(j,o=>{if(o&&typeof o==="object")extract(o,rootTs)});
@@ -723,23 +808,12 @@ async function fetchStock(q){
   const k=S.cfg.key.trim(),pm=S.cfg.provMode||"auto",reqs=[];
   const addReq=(name,raw)=>{
    const u=String(raw||"").trim();if(!u)return;
-   reqs.push({name,url:u.includes("{KEY}")?u.replace("{KEY}",encodeURIComponent(k)):u});
+   if(!u.includes("{KEY}"))reqs.push({name,url:u});
   };
   if(pm==="auto"||pm==="yata")addReq("YATA",effCfgUrl("stockUrl"));
   if(pm==="auto"||pm==="prom")addReq("Prometheus",effCfgUrl("promUrl"));
   if(k){fetchTravelStatus();if(S.cfg.auto&&nowReq-lastInvSync>=600000)sync(true)}
-  if(workerBase()){
-   try{
-    const wd=await syncFromWorker(true);
-    if(wd&&wd.ok&&wd.stk&&Object.keys(wd.stk).length&&Date.now()-(wd.stkT||0)<6e5){
-     if(tab!=="S")go();
-     const cnt=Object.keys(wd.stk).length;
-     if(!q)say((S.cfg.lang==="en"?"Synced from Worker (":"Sinkron dari Worker (")+cnt+" item)");
-     return stat(wd.skipped?"worker cache":"worker ok");
-    }
-    if(wd&&wd.ok&&!q)say(S.cfg.lang==="en"?"Worker data is stale, fetching directly…":"Data Worker basi, mengambil langsung…",1);
-   }catch(e){}
-  }
+  if(workerBase()){try{await syncFromWorker(true)}catch(e){}}
   if(!reqs.length){if(!q)say(t("noProvUrl"),1);return stat("no URL")}
 
   const res=await Promise.allSettled(reqs.map(async r=>({name:r.name,data:parseStock(await getJ(r.url),r.name)})));
@@ -887,6 +961,7 @@ if(workerBase()){
  fetch("/api/logs").then(r=>r.json()).then(d=>{if(d&&d.ok&&d.text){const ls=d.text.split(/\r?\n/).filter(Boolean);parseSummaryLines(ls);if(!S.logs.length){S.logs=ls.slice(-1000)}save();if(tab==="S")renderLogs()}}).catch(()=>{});
 }
 
-settings();applyChrome();go();setAuto();setInterval(tickCd,1000);setInterval(()=>{if(tab==="T")travel()},20000);
+$("cap").value=capv();$("cap").oninput=()=>{S.cfg.cap=+$("cap").value||19;save();prf()};$("fee").value=S.cfg.fee||"5";$("fee").onchange=()=>{S.cfg.fee=$("fee").value;save();prf()};$("pr").onclick=()=>loadProfit(true);
+settings();applyChrome();go();setAuto();if(!S.cfg.auto)fetchStock(true);setInterval(tickCd,1000);setInterval(()=>{if(tab==="T")travel()},20000);
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script></body></html>
