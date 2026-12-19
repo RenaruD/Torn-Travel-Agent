@@ -2,11 +2,11 @@
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.torn.com; connect-src 'self' https://api.torn.com https://yata.yt https://api.prombot.co.uk https://torn-travel-agent.serveraldi.workers.dev; base-uri 'none'; form-action 'none'">
 <title>Torn Tracker</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f1220"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#101215"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#0f1220;--card:#1a1f36;--c2:#222849;--tx:#e8ebff;--mut:#8b93c4;--ac:#7c5cff;--ok:#2ee59d;--bd:#2d3560;--wr:#ffb454;--bad:#ff6b81}
+:root{--bg:#101215;--card:#171b21;--c2:#1f242c;--tx:#e8eaed;--mut:#8b929c;--ac:#ff6a13;--ok:#35d07f;--bd:#2a303a;--wr:#ffb020;--bad:#e0505c}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1200px 600px at 20% -10%,#262c63 0,var(--bg) 60%) fixed;color:var(--tx);min-height:100vh}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1200px 600px at 20% -10%,#1d232b 0,var(--bg) 60%) fixed;color:var(--tx);min-height:100vh}
 .wrap{max-width:1080px;margin:0 auto;padding:20px 14px 48px;transition:max-width .2s}
 body.mobile .wrap{max-width:440px;padding:12px 10px 44px}
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:nowrap}
@@ -25,14 +25,14 @@ body.mobile .tools .b,body.mobile .tools select{flex:1 1 calc(50% - 4px);font-si
 input,textarea,select{padding:9px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14px;font-family:inherit;width:100%}
 textarea{min-height:80px}#q{flex:1;min-width:170px}
 .box{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px}
-.bar{height:11px;background:#0d1020;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ok));transition:width .4s}
+.bar{height:11px;background:#0c0e11;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ok));transition:width .4s}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:13px}
 body.mobile .grid{grid-template-columns:1fr;gap:10px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:8px;transition:.2s}
-.card:hover{transform:translateY(-2px);border-color:var(--ac)}.card.done{background:linear-gradient(160deg,#143d36,var(--card));border-color:var(--ok)}
-.emo{height:48px;display:flex;align-items:center}.emo img.ico{width:46px;height:46px;object-fit:contain;border-radius:10px;background:#12162a;padding:3px;border:1px solid var(--bd)}.emo .fb{font-size:38px;line-height:1}.ico-sm{width:16px;height:16px;object-fit:contain;vertical-align:middle;margin-right:3px}
+.card:hover{transform:translateY(-2px);border-color:var(--ac)}.card.done{background:linear-gradient(160deg,#17301f,var(--card));border-color:var(--ok)}
+.emo{height:48px;display:flex;align-items:center}.emo img.ico{width:46px;height:46px;object-fit:contain;border-radius:10px;background:#12151a;padding:3px;border:1px solid var(--bd)}.emo .fb{font-size:38px;line-height:1}.ico-sm{width:16px;height:16px;object-fit:contain;vertical-align:middle;margin-right:3px}
 .nm{font-weight:700;font-size:17px}.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--mut);font-size:12.5px}
-.tag{background:var(--c2);border-radius:8px;padding:3px 8px;color:var(--tx)}.tag.q{background:#3b2f7a}.tag.s{background:#0f4a52}.tag.sz{background:#4a2030;color:#ffb3c0}.tag.src{background:#233159;color:#a9c1ff;font-size:11px}
+.tag{background:var(--c2);border-radius:8px;padding:3px 8px;color:var(--tx)}.tag.q{background:#4a2a12}.tag.s{background:#12402a}.tag.sz{background:#3a1519;color:#ffb3c0}.tag.src{background:#272c34;color:#c6ccd6;font-size:11px}
 .btn{margin-top:auto;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--c2);color:var(--tx);font-weight:600;cursor:pointer;font-size:14px}
 .done .btn{background:var(--ok);color:#06251b;border-color:var(--ok)}
 .msg{color:var(--mut);font-size:13px;margin:0 0 12px;white-space:pre-wrap}.msg.err{color:var(--wr)}
@@ -49,22 +49,40 @@ input:disabled{opacity:.65;cursor:not-allowed}
 .go.flying{background:linear-gradient(90deg,#169c6d,#2ee59d);color:#052419}
 .cd,.cd-trv{font-variant-numeric:tabular-nums;color:var(--ok)}.go .cd,.go .cd-trv{color:inherit;font-weight:700}
 .mbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 12px;margin-bottom:12px}.mbox.err{border-color:var(--wr)}.mh{display:flex;align-items:center;gap:8px}.mt{flex:1;min-width:0;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx{width:32px;height:32px;border-radius:99px;border:1px solid var(--bd);background:var(--c2);color:var(--tx);cursor:pointer;font-size:15px;flex:none}.mbox .msg{margin:8px 0 0}
-.adv{font-size:12px;padding:6px 9px;border-radius:9px;background:#132b2f;color:var(--ok);line-height:1.35}.adv.warn{background:#382a14;color:var(--wr)}.adv.wait{background:#242947;color:var(--mut)}
-.rstat{background:#12162a;border:1px solid var(--bd);border-radius:10px;padding:7px 9px;font-size:11.5px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.adv{font-size:12px;padding:6px 9px;border-radius:9px;background:#14281d;color:var(--ok);line-height:1.35}.adv.warn{background:#3a2a10;color:var(--wr)}.adv.wait{background:#222831;color:var(--mut)}
+.rstat{background:#12151a;border:1px solid var(--bd);border-radius:10px;padding:7px 9px;font-size:11.5px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
 .rstat b{color:var(--tx)}
-.logbox{max-height:220px;overflow:auto;background:#0d1020;border:1px solid var(--bd);border-radius:12px;padding:10px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;color:#b9c2f0;white-space:pre-wrap;line-height:1.45}
-.deck-wrap{margin-top:18px;background:linear-gradient(160deg,#123531,var(--card));border:1px solid var(--ok);border-radius:18px;padding:14px;box-shadow:0 5px 0 #152538,0 10px 0 #0d1626}
+.logbox{max-height:220px;overflow:auto;background:#0c0e11;border:1px solid var(--bd);border-radius:12px;padding:10px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;color:#c0c6d0;white-space:pre-wrap;line-height:1.45}
+.deck-wrap{margin-top:18px;background:linear-gradient(160deg,#16301f,var(--card));border:1px solid var(--ok);border-radius:18px;padding:14px;box-shadow:0 5px 0 #0f1a12,0 10px 0 #0b1210}
 .deck-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;user-select:none}
 .deck-title{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
 .deck-icons{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.deck-chip{display:inline-flex;align-items:center;gap:5px;background:#10292a;border:1px solid #235952;border-radius:10px;padding:4px 8px;font-size:12px;color:var(--tx)}
+.deck-chip{display:inline-flex;align-items:center;gap:5px;background:#142a1d;border:1px solid #2f5a3c;border-radius:10px;padding:4px 8px;font-size:12px;color:var(--tx)}
 .deck-body{margin-top:12px}
 .ftr{margin-top:26px;padding-top:14px;border-top:1px solid var(--bd);text-align:center;font-size:12px;color:var(--mut)}
-.ftr a{color:#a9c1ff;text-decoration:none}.ftr a:hover{text-decoration:underline}
+.ftr a{color:#c6ccd6;text-decoration:none}.ftr a:hover{text-decoration:underline}
+body{font-family:"Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.logo{width:42px;height:42px;object-fit:contain;flex:none}
+.hdr h1{font-size:22px;letter-spacing:.07em;text-transform:uppercase;line-height:1.05}body.mobile .hdr h1{font-size:19px}
+.sub{display:block;color:var(--ac);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+.stripe{flex:1;max-width:46px;height:9px;margin-left:auto;background:repeating-linear-gradient(135deg,var(--ac) 0 4px,transparent 4px 8px)}
+.tab,.chip,.b,.pill{border-radius:3px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.tab.on,.chip.on{color:#15171a}
+.card,.box,.sfold,.mbox,.deck-wrap{border-radius:4px;position:relative}
+.card:hover{transform:none}.card.sold{opacity:.75}
+.card::before,.box::before,.deck-wrap::before{content:"";position:absolute;top:-1px;left:-1px;width:14px;height:14px;border-top:2px solid var(--ac);border-left:2px solid var(--ac);pointer-events:none}
+.card::after,.box::after,.deck-wrap::after{content:"";position:absolute;bottom:-1px;right:-1px;width:14px;height:14px;border-bottom:2px solid var(--ac);border-right:2px solid var(--ac);pointer-events:none}
+.go{border-radius:3px;background:var(--ac);color:#15171a;text-transform:uppercase;letter-spacing:.06em;font-weight:700;box-shadow:0 0 14px rgba(255,106,19,.25)}
+.go.flying{background:var(--ok);color:#06150d;box-shadow:none}
+.btn{border-radius:3px;text-transform:uppercase;letter-spacing:.05em}
+input,textarea,select{border-radius:3px}.rstat,.adv,.tag,.logbox{border-radius:3px}
+.lbl,.deck-title{text-transform:uppercase;letter-spacing:.07em}
+.sys{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.w{background:var(--wr);box-shadow:0 0 8px var(--wr)}.dot.e{background:var(--bad);box-shadow:0 0 8px var(--bad)}
 [hidden]{display:none!important}
 </style></head><body><div class="wrap">
 <header class="hdr">
- <h1>🧸 Torn Tracker</h1>
+ <div class="brand"><img class="logo" src="logo.png" alt=""><div><h1>Torn Tracker</h1><span class="sub">// Informant network</span></div></div><i class="stripe"></i>
  <div class="hctrl">
   <button class="pill" id="langBtn" title="Bahasa / Language">🇮🇩 ID</button>
   <button class="pill" id="viewBtn" title="Tampilan / Layout">🖥️ Desktop</button>
@@ -83,7 +101,7 @@ input:disabled{opacity:.65;cursor:not-allowed}
 
 <section id="xan" hidden><div class="grid" id="xg"></div></section>
 
-<section id="prf" hidden><div class="box"><div class="g2"><div><span class="lbl" id="lblCap" style="margin-top:0"></span><input id="cap" type="number" min="1"></div><div><span class="lbl" id="lblFee" style="margin-top:0"></span><select id="fee"><option value="5">5%</option><option value="15">15% (anonim)</option></select></div></div><div class="tools" style="margin:10px 0 0"><button class="b" id="pr"></button></div><p class="note" id="pmsg"></p></div><div class="grid" id="pg"></div></section>
+<section id="prf" hidden><div class="box"><div class="g2"><div><span class="lbl" id="lblSort" style="margin-top:0"></span><select id="sortm"><option value="h">Untung / jam</option><option value="m">Untung terukur</option></select></div><div><span class="lbl" id="lblCap" style="margin-top:0"></span><input id="cap" type="number" min="1"></div><div><span class="lbl" id="lblFee" style="margin-top:0"></span><select id="fee"><option value="5">5%</option><option value="15">15% (anonim)</option></select></div></div><div class="tools" style="margin:10px 0 0"><button class="b" id="pr"></button></div><p class="note" id="pmsg"></p></div><div class="grid" id="pg"></div></section>
 
 <section id="trv" hidden>
  <div class="box"><div class="g2"><div><span class="lbl" id="lblClk"></span><div id="clk" style="font-size:21px;font-weight:700"></div></div><div><span class="lbl" id="lblProv"></span><div id="provStat" style="font-size:13.5px;font-weight:600;padding-top:4px">-</div></div><div><span class="lbl" id="lblFly"></span><div id="flyStat" style="font-size:13.5px;font-weight:600;padding-top:4px">-</div></div></div>
@@ -203,7 +221,7 @@ const TR={
   advReady:(q)=>`🟢 Stok tersedia (${q}) · siap terbang`,
   advEmpty:(arr)=>`⚠️ Jika terbang sekarang, mendarat saat jeda stok kosong (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Kalibrasi waktu terbang ${cn}: ${m} mnt (Standard)`,
-  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.7.0</b>',
+  footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.8.0</b>',
   confirmAgain:"Klik lagi untuk konfirmasi",
   needKey:"Isi kunci API terlebih dahulu di tab Setelan.",syncing:"Menyinkronkan inventaris & status terbang…",
   noProvUrl:"URL YATA/Prometheus belum diisi di Setelan.",
@@ -241,7 +259,7 @@ const TR={
   advReady:(q)=>`🟢 In stock (${q}) · ready to fly`,
   advEmpty:(arr)=>`⚠️ Flying now lands during empty wait (${arr} WIB)`,
   calMsg:(cn,m)=>`⏱️ Calibrated ${cn} flight time: ${m} min (Standard)`,
-  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.7.0</b>',
+  footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.8.0</b>',
   confirmAgain:"Click again to confirm",
   needKey:"Please enter your Torn API key in Settings first.",syncing:"Syncing inventory & flight status…",
   noProvUrl:"No YATA/Prometheus URL configured in Settings.",
@@ -281,7 +299,7 @@ function applyChrome(){
  $("lblLogTitle").textContent=t("lblLogTitle");
  $("dlLog").textContent=t("dlLog");$("ldLog").textContent=t("ldLog");$("clrLog").textContent=t("clrLog");
  $("defs").textContent=t("defs");$("clr").textContent=t("clr");$("rst").textContent=t("rst");
- $("ftr").innerHTML=t("footer");
+ $("ftr").innerHTML='<div class="sys" id="sys"></div>'+t("footer");sysbar();
  renderLogs();
 }
 
@@ -480,6 +498,12 @@ const money=v=>(v<0?"-$":"$")+Math.abs(Math.round(v)).toLocaleString("en-US");
 const L2=(id,en)=>S.cfg.lang==="en"?en:id;
 const capv=()=>Math.max(1,+S.cfg.cap||19);
 const rate=(r,price)=>{const p=(price*(1-(+S.cfg.fee||5)/100)-r.cost)*capv();return{p,h:p/(2*mins(r.c)*parseFloat(S.cfg.mode)/60)}};
+const AT=[1,10,20,50,100,200];
+function avail(r){
+ const h=(S.abroad||{})[r.id+"@"+r.c];if(!h||!h.n||!h.c||!h.c.length)return null;
+ let i=AT.findIndex(t=>t>=capv());if(i<0)i=AT.length-1;
+ return{pct:h.c[i]/h.n,hrs:(Date.now()-h.s)/36e5};
+}
 async function loadProfit(force){
  if(PF.busy||(!force&&Date.now()-PF.t<6e5))return;
  const k=S.cfg.key.trim();
@@ -499,16 +523,17 @@ async function loadProfit(force){
     if(r.avg>r.cost)all.push(r);
    }
   }
-  const top=all.sort((a,b)=>rate(b,b.avg).h-rate(a,a.avg).h).slice(0,15),low={};
-  for(const r of top){
+  const by=a=>a.sort((a,b)=>rate(b,b.avg).h-rate(a,a.avg).h);
+  const cand=[...by(all.filter(r=>r.q>0)).slice(0,24),...by(all.filter(r=>r.q===0)).slice(0,6)],low={};
+  for(const r of cand){
    if(!(r.id in low)){
     low[r.id]=null;
     try{const m=await getJ("https://api.torn.com/v2/market/"+r.id+"/itemmarket?key="+encodeURIComponent(k));low[r.id]=m.itemmarket?.listings?.[0]||null}catch(e){}
    }
    r.low=Number(low[r.id]?.price)||0;r.amt=Number(low[r.id]?.amount)||0;
   }
-  PF.rows=top;PF.t=Date.now();
-  PF.msg=top.some(r=>!r.low)?L2("Sebagian harga terendah gagal diambil (cek izin key: market itemmarket). Item itu memakai harga rata-rata.","Some lowest prices failed (check key access: market itemmarket). Average price used for those."):L2("Diperbarui ","Updated ")+wib(PF.t)+" WIB";
+  PF.all=cand;PF.t=Date.now();
+  PF.msg=cand.some(r=>!r.low)?L2("Sebagian harga terendah gagal diambil (cek izin key: market itemmarket). Item itu memakai harga rata-rata.","Some lowest prices failed (check key access: market itemmarket). Average price used for those."):L2("Diperbarui ","Updated ")+wib(PF.t)+" WIB";
  }catch(e){PF.msg="Error: "+e.message}
  PF.busy=false;prf();
 }
@@ -518,23 +543,28 @@ function when(r){
  const left=h.v?r.q-h.v*((now+f-r.u)/6e4):null;
  if(r.q>=cap&&left!==null&&left>=cap)return["",L2("🟢 Terbang sekarang, perkiraan stok saat tiba masih ±","🟢 Fly now, est. stock on arrival ±")+Math.round(left).toLocaleString()];
  const a=h.r,d=a.slice(1).map((x,i)=>x-a[i]);
- if(d.length>=2){
+ if(d.length>=1){
   const cy=median(d),last=a[a.length-1];
   const nx=last+Math.max(1,Math.ceil((now+f-5*6e4-last)/cy))*cy,dep=Math.max(now,nx+5*6e4-f);
-  return["wait",L2("🕒 Berangkat ","🕒 Depart ")+wib(dep)+" WIB, "+L2("tiba ","arrive ")+wib(dep+f)+L2(" (perkiraan kasar)"," (rough estimate)")];
+  return["wait",L2("🕒 Berangkat ","🕒 Depart ")+wib(dep)+" WIB, "+L2("tiba ","arrive ")+wib(dep+f)+L2(d.length>=3?" (perkiraan kasar)":" (data sedikit, sangat kasar)",d.length>=3?" (rough estimate)":" (little data, very rough)")];
  }
- return["warn",r.q>=cap?L2("⚠️ Stok ada sekarang, riwayat belum cukup untuk memperkirakan saat tiba","⚠️ In stock now, not enough history to predict arrival"):L2("⚠️ Stok kurang, riwayat restock belum cukup","⚠️ Not enough stock, restock history still too short")];
+ return["warn",L2("⚠️ Restock tercatat ","⚠️ Restocks recorded ")+a.length+L2(" dari 2, "," of 2, ")+(r.q>=cap?L2("stok ada sekarang","in stock now"):L2("stok kurang","low stock"))];
 }
 function prf(){
- $("lblCap").textContent=L2("Kapasitas bawaan","Carry capacity");$("lblFee").textContent=L2("Pajak market","Market fee");$("pr").textContent=L2("🔄 Perbarui harga","🔄 Refresh prices");
+ $("lblCap").textContent=L2("Kapasitas bawaan","Carry capacity");$("lblFee").textContent=L2("Pajak market","Market fee");$("lblSort").textContent=L2("Urutkan","Sort by");$("pr").textContent=L2("🔄 Perbarui harga","🔄 Refresh prices");
  $("pmsg").textContent=PF.msg;
- $("pg").innerHTML=PF.rows.map(r=>({r,x:rate(r,r.low||r.avg)})).sort((a,b)=>b.x.h-a.x.h).map(({r,x},n)=>{
-  const w=when(r);
-  return`<div class="card"><div class="nm">${n+1}. ${hx(r.name)}</div><div class="row">${C[r.c][1]} ${C[r.c][0]} · ✈️ ${dur(2*mins(r.c)*parseFloat(S.cfg.mode))} ${L2("pulang-pergi","round trip")}</div>
-  <div class="rstat"><div><b>${money(x.h)} / ${L2("jam","hour")}</b> · total ${money(x.p)}</div><div>${L2("Beli","Buy")} ${money(r.cost)} → ${r.low?L2("terendah ","lowest ")+money(r.low)+" (×"+r.amt+")":L2("rata-rata ","average ")+money(r.avg)}</div><div>${L2("Modal","Capital")} ${money(r.cost*capv())} · ${L2("stok","stock")} ${r.q.toLocaleString()} (${ageTxt(r.u)})</div></div>
-  <div class="adv ${w[0]}">${w[1]}</div>${travelBtn(r.c)}</div>`}).join("");
+ const meas=S.cfg.sortm==="m",eff=({x,av})=>meas&&av&&av.hrs>=24?x.h*av.pct:x.h;
+ const rows=(PF.all||[]).map(r=>({r,x:rate(r,r.low||r.avg),av:avail(r)})).filter(o=>o.x.p>0);
+ rows.sort((a,b)=>(b.r.q>0)-(a.r.q>0)||eff(b)-eff(a));
+ $("pg").innerHTML=rows.slice(0,15).map(({r,x,av},n)=>{
+  const w=when(r),out=r.q<=0;
+  const at=av?(av.hrs>=24?L2("Ketersediaan ","Availability ")+Math.round(av.pct*100)+"% · "+L2("data ","data ")+Math.round(av.hrs)+L2(" jam"," h"):L2("Ketersediaan belum cukup data","Availability: not enough data")+" ("+Math.round(av.hrs)+L2(" jam)"," h)")):"";
+  return`<div class="card${out?" sold":""}"><div class="nm">${n+1}. ${hx(r.name)}${out?" · "+L2("STOK HABIS","SOLD OUT"):""}</div><div class="row">${C[r.c][1]} ${C[r.c][0]} · ✈️ ${dur(2*mins(r.c)*parseFloat(S.cfg.mode))} ${L2("pulang-pergi","round trip")}</div>
+  <div class="rstat"><div><b>${money(x.h)} / ${L2("jam","hour")}</b> · total ${money(x.p)}</div><div>${L2("Beli","Buy")} ${money(r.cost)} → ${r.low?L2("terendah ","lowest ")+money(r.low)+" (×"+r.amt+")":L2("rata-rata ","average ")+money(r.avg)}</div><div>${L2("Modal","Capital")} ${money(r.cost*capv())} · ${L2("stok","stock")} ${r.q.toLocaleString()} (${ageTxt(r.u)})</div>${at?`<div>${at}</div>`:""}</div>
+  <div class="adv ${w[0]}">${w[1]}</div>${travelBtn(r.c)}</div>`}).join("")||`<p class="note">${t("empty")}</p>`;
  tickCd(false);
 }
+
 function list(){
  if(tab==="X")return xan();
  if(tab==="M")return prf();
@@ -620,7 +650,7 @@ async function syncFromWorker(forcePoll=false){
  d.zero=safe(d.zero,num);d.track=safe(d.track,nums);
  d.hist=safe(d.hist,a=>Array.isArray(a)?a.map(nums):[]);d.summary=safe(d.summary,nums);
  if(Array.isArray(d.logs))d.logs=d.logs.filter(l=>typeof l==="string");
- if(d.abroad)S.abroad=Object.fromEntries(Object.entries(d.abroad).map(([k,a])=>[k,{r:(a.r||[]).map(num).filter(Boolean),v:num(a.v)}]));
+ if(d.abroad)S.abroad=Object.fromEntries(Object.entries(d.abroad).map(([k,a])=>[k,{r:(a.r||[]).map(num).filter(Boolean),v:num(a.v),s:num(a.s),n:num(a.n),c:(a.c||[]).map(num)}]));
  const ce=S.cutEv||0,cl=S.cutLog||0,cut=Math.max(ce,cl);
  if(d.ev)d.ev=Object.fromEntries(Object.entries(d.ev).map(([k,a])=>[k,a.filter(x=>x>ce)]));
  if(d.hist)d.hist=Object.fromEntries(Object.entries(d.hist).map(([k,a])=>[k,a.filter(h=>h.restockAt>cut)]));
@@ -788,7 +818,8 @@ function renderLogs(){
 }
 
 const totEv=()=>Object.values(S.ev).reduce((x,a)=>x+a.length,0);
-function stat(m){
+function sysbar(){const e=$("sys");if(!e)return;const v=Object.values(S.provInfo||{}),ok=v.filter(x=>x.ok).length;const c=!v.length?"w":ok===v.length?"":ok?"w":"e",tx=!v.length?"NO DATA":ok===v.length?"LINK STABLE":ok?"LINK DEGRADED":"LINK DOWN";e.innerHTML=`<i class="dot ${c}"></i>SYSTEM // ${tx} · ${wib(Date.now())} WIB`}
+function stat(m){sysbar();
  const ps=Object.entries(S.provInfo||{}).map(([k,v])=>k+": "+(v.ok?"OK":"Err")).join("/");
  $("as").textContent=(S.cfg.auto?t("autoOn"):t("autoOff"))+(ps?" · ["+ps+"]":"")+" · "+(m||wib(Date.now())+" WIB")+" · restock: "+totEv();
 }
@@ -961,7 +992,7 @@ if(workerBase()){
  fetch("/api/logs").then(r=>r.json()).then(d=>{if(d&&d.ok&&d.text){const ls=d.text.split(/\r?\n/).filter(Boolean);parseSummaryLines(ls);if(!S.logs.length){S.logs=ls.slice(-1000)}save();if(tab==="S")renderLogs()}}).catch(()=>{});
 }
 
-$("cap").value=capv();$("cap").oninput=()=>{S.cfg.cap=+$("cap").value||19;save();prf()};$("fee").value=S.cfg.fee||"5";$("fee").onchange=()=>{S.cfg.fee=$("fee").value;save();prf()};$("pr").onclick=()=>loadProfit(true);
+$("cap").value=capv();$("cap").oninput=()=>{S.cfg.cap=+$("cap").value||19;save();prf()};$("sortm").value=S.cfg.sortm||"h";$("sortm").onchange=()=>{S.cfg.sortm=$("sortm").value;save();prf()};$("fee").value=S.cfg.fee||"5";$("fee").onchange=()=>{S.cfg.fee=$("fee").value;save();prf()};$("pr").onclick=()=>loadProfit(true);
 settings();applyChrome();go();setAuto();if(!S.cfg.auto)fetchStock(true);setInterval(tickCd,1000);setInterval(()=>{if(tab==="T")travel()},20000);
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script></body></html>

@@ -162,22 +162,25 @@ async function loadState(env) {
 }
 
 function trackAbroad(S, j) {
-  const A = S.abroad || (S.abroad = {});
+  const A = S.abroad || (S.abroad = {}), now = Date.now(), T = [1, 10, 20, 50, 100, 200];
   for (const [cc, cv] of Object.entries(j.stocks || {})) {
     const u = normTs(cv.update);
     for (const o of cv.stocks || []) {
       const k = o.id + "@" + cc, q = Number(o.quantity) || 0;
-      const a = A[k];
-      if (!a) { A[k] = { q, u, r: [], v: 0 }; continue; }
-      if (u <= a.u) continue;
-      const d = q - a.q;
-      if (d >= Math.max(20, a.q * 0.2)) {
-        if (!a.r.length || u - a.r[a.r.length - 1] >= 25 * 60000) a.r = [...a.r, u].slice(-10);
-      } else if (d < 0 && q > 0) {
-        const rate = -d / ((u - a.u) / 60000);
-        a.v = a.v ? a.v * 0.7 + rate * 0.3 : rate;
+      let a = A[k];
+      if (!a) a = A[k] = { q, u, r: [], v: 0 };
+      if (!a.c) { a.s = now; a.n = 0; a.c = T.map(() => 0); }
+      a.n++; T.forEach((t, i) => { if (q >= t) a.c[i]++; });
+      if (u > a.u) {
+        const d = q - a.q;
+        if (d >= Math.max(20, a.q * 0.2)) {
+          if (!a.r.length || u - a.r[a.r.length - 1] >= 25 * 60000) a.r = [...a.r, u].slice(-10);
+        } else if (d < 0 && q > 0) {
+          const rate = -d / ((u - a.u) / 60000);
+          a.v = a.v ? a.v * 0.7 + rate * 0.3 : rate;
+        }
+        a.q = q; a.u = u;
       }
-      a.q = q; a.u = u;
     }
   }
 }
