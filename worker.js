@@ -138,7 +138,7 @@ function compactLogs(S) {
       if (el >= 1 && el <= 900) { st.hfSum += el; st.hfN++; }
     } else if (ev === "SOLD_OUT") {
       const sd = Number((ln.match(/sell_dur=([\d.]+)m/) || [])[1] || 0);
-      if (sd >= 1 && sd <= 900) { st.slSum += sd; st.slN++; }
+      if (sd >= (isFast(k) ? 0.1 : 1) && sd <= 900) { st.slSum += sd; st.slN++; }
     }
   }
   const out = [`# Auto-summary ${wibFull(Date.now())} WIB`];
@@ -192,11 +192,11 @@ function trackAbroad(S, j) {
   }
 }
 
-async function runPoll(env, force = false) {
-  const S = await loadState(env);
+// Satu kali polling: ambil data YATA/Prometheus, deteksi restock/sold out, ubah objek S (tanpa menyimpan ke KV).
+async function pollInto(env, S, force = false) {
   const now = Date.now();
   if (!force && S.stkT && now - S.stkT < MIN_POLL_MS) {
-    return { ok: true, skipped: true, state: S };
+    return { ok: true, skipped: true, important: false };
   }
 
   const reqs = [];
@@ -238,7 +238,7 @@ async function runPoll(env, force = false) {
 
   S.provInfo = pInfo;
   if (!Object.keys(merged).length) {
-    return { ok: false, state: S };
+    return { ok: false, important: false };
   }
 
   let changed = false;
@@ -273,7 +273,7 @@ async function runPoll(env, force = false) {
           hs.push({ peak: tr.peak, restockAt: tr.restockAt, halfAt: tr.halfAt, zeroAt: evTs, halfMs: tr.halfAt ? tr.halfAt - tr.restockAt : 0, sellMs: evTs - tr.restockAt, waitMs: tr.lastWaitMs || 0 });
           if (hs.length > 30) hs.shift();
         }
-        newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | SOLD_OUT | qty=0 | sell_dur=${tr.restockAt ? Math.round((evTs - tr.restockAt) / 60000) + "m" : "-"}`);
+        newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | SOLD_OUT | qty=0 | sell_dur=${tr.restockAt ? (isFast(n) ? ((evTs - tr.restockAt) / 60000).toFixed(1) : Math.round((evTs - tr.restockAt) / 60000)) + "m" : "-"}`);
       }
     } else {
       if (nw.q === 0) S.zero[n] = S.zero[n] || evTs;
@@ -287,11 +287,46 @@ async function runPoll(env, force = false) {
   }
   S.stk = merged;
   S.stkT = now;
+  return { ok: true, important: newLogs.length > 0 };
+}
 
-  if (env.TORN_KV && force) {
+async function runPoll(env, force = false) {
+  const S = await loadState(env);
+  const r = await pollInto(env, S, force);
+  if (env.TORN_KV && force && r.ok && !r.skipped) {
+    S.savedAt = Date.now();
     await env.TORN_KV.put(STATE_KEY, JSON.stringify(S));
   }
-  return { ok: true, state: S };
+  return { ok: r.ok, skipped: r.skipped, state: S };
+}
+
+// Cron tiap 1 menit, polling POLLS_PER_RUN kali per eksekusi (jarak 30 detik) supaya sesuai interval update YATA/Prometheus.
+// KV hanya ditulis saat ada event (RESTOCK/HALF/SOLD_OUT) atau heartbeat tiap +-3 menit,
+// jadi tetap di bawah batas 1.000 write/hari paket gratis (heartbeat ~480/hari + event).
+// Jika di log Cloudflare muncul error "exceeded CPU", ubah POLLS_PER_RUN menjadi 1.
+const POLLS_PER_RUN = 2;
+const POLL_SPACING_MS = 30000;
+const HEARTBEAT_MS = 170000;
+
+async function runCron(env) {
+  const S = await loadState(env);
+  let anyOk = false;
+  let important = false;
+  for (let i = 0; i < POLLS_PER_RUN; i++) {
+    if (i > 0) await new Promise(r => setTimeout(r, POLL_SPACING_MS));
+    try {
+      const r = await pollInto(env, S, true);
+      if (r.ok) anyOk = true;
+      if (r.important) important = true;
+    } catch (e) {
+      important = true;
+    }
+  }
+  const due = !S.savedAt || Date.now() - S.savedAt >= HEARTBEAT_MS;
+  if (env.TORN_KV && anyOk && (important || due)) {
+    S.savedAt = Date.now();
+    await env.TORN_KV.put(STATE_KEY, JSON.stringify(S));
+  }
 }
 
 export default {
@@ -386,6 +421,6 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(runPoll(env, true));
+    ctx.waitUntil(runCron(env));
   }
 };

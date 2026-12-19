@@ -332,17 +332,17 @@ const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2
 
 function cyc(n){const k=L(n),p=PROF[k];if(!p)return null;const o=Object.assign({},p,S.cfg.prof[k]||{}),ev=clean(S.ev[k]||[],k),le=ev.length?ev[ev.length-1]:0,a=Math.max(o.a||0,le);return{w:o.w,s:o.s,C:(o.w+o.s)*6e4,a,obs:le>=(o.a||0)&&le>0}}
 function histAvg(n){
- const k=L(n),hs=S.hist[k]||[],sm=S.summary[k];
+ const k=L(n),hs=S.hist[k]||[],sm=S.summary[k],lo=isFast(k)?1.5e4:6e4;
  let hSum=0,hN=0,sSum=0,sN=0,wSum=0,wN=0;
  if(sm){
   const hn=sm.halfN||sm.count||0,sn=sm.sellN||sm.count||0,wn=sm.waitN||0;
   if(sm.avgHalfMs>6e4&&hn){hSum+=sm.avgHalfMs*hn;hN+=hn}
-  if(sm.avgSellMs>6e4&&sn){sSum+=sm.avgSellMs*sn;sN+=sn}
+  if(sm.avgSellMs>lo&&sn){sSum+=sm.avgSellMs*sn;sN+=sn}
   if(sm.avgWaitMs>6e4&&wn){wSum+=sm.avgWaitMs*wn;wN+=wn}
  }
  for(const h of hs){
   if(h.halfMs>6e4&&h.halfMs<900*6e4){hSum+=h.halfMs;hN++}
-  if(h.sellMs>6e4&&h.sellMs<900*6e4){sSum+=h.sellMs;sN++}
+  if(h.sellMs>lo&&h.sellMs<900*6e4){sSum+=h.sellMs;sN++}
   if(h.waitMs>6e4&&h.waitMs<180*6e4){wSum+=h.waitMs;wN++}
  }
  return{avgHalf:hN?hSum/hN:0,avgSell:sN?sSum/sN:0,avgWait:wN?wSum/wN:0,hN,sN,wN};
@@ -658,6 +658,7 @@ async function syncFromWorker(forcePoll=false){
  d.hist=safe(d.hist,a=>Array.isArray(a)?a.map(nums):[]);d.summary=safe(d.summary,nums);
  if(Array.isArray(d.logs))d.logs=d.logs.filter(l=>typeof l==="string");
  if(d.abroad)S.abroad=Object.fromEntries(Object.entries(d.abroad).map(([k,a])=>[k,{r:(a.r||[]).map(num).filter(Boolean),v:num(a.v),s:num(a.s),n:num(a.n),c:(a.c||[]).map(num)}]));
+ if(d.stk&&d.stkT&&(!S.stkT||d.stkT>S.stkT)){S.stk=Object.fromEntries(Object.entries(d.stk).filter(([k])=>TRACK_SET.has(k)));S.stkT=d.stkT;if(d.provInfo)S.provInfo=d.provInfo}
  const ce=S.cutEv||0,cl=S.cutLog||0,cut=Math.max(ce,cl);
  if(d.ev)d.ev=Object.fromEntries(Object.entries(d.ev).map(([k,a])=>[k,a.filter(x=>x>ce)]));
  if(d.hist)d.hist=Object.fromEntries(Object.entries(d.hist).map(([k,a])=>[k,a.filter(h=>h.restockAt>cut)]));
@@ -795,7 +796,7 @@ function compactBrowserLogs(){
   const k=L(p[2]),ev=p[3].toUpperCase(),st=map[k]||(map[k]={count:0,pkSum:0,pkN:0,hfSum:0,hfN:0,slSum:0,slN:0,wtSum:0,wtN:0});
   if(ev==="RESTOCK"){st.count++;const pk=Number((ln.match(/peak=(\d+)/)||[])[1]||0);if(pk){st.pkSum+=pk;st.pkN++}const wt=Number((ln.match(/wait_dur=([\d.]+)m/)||[])[1]||0);if(wt>=1&&wt<=180){st.wtSum+=wt;st.wtN++}}
   else if(ev==="HALF_50%"){const el=Number((ln.match(/elapsed=([\d.]+)m/)||[])[1]||0);if(el>=1&&el<=900){st.hfSum+=el;st.hfN++}}
-  else if(ev==="SOLD_OUT"){const sd=Number((ln.match(/sell_dur=([\d.]+)m/)||[])[1]||0);if(sd>=1&&sd<=900){st.slSum+=sd;st.slN++}}
+  else if(ev==="SOLD_OUT"){const sd=Number((ln.match(/sell_dur=([\d.]+)m/)||[])[1]||0);if(sd>=(isFast(k)?0.1:1)&&sd<=900){st.slSum+=sd;st.slN++}}
  }
  const out=[`# Auto-summary ${wibFull(Date.now())} WIB`];
  for(const k of Object.keys(map).sort()){
@@ -851,7 +852,7 @@ async function fetchStock(q){
   if(pm==="auto"||pm==="yata")addReq("YATA",effCfgUrl("stockUrl"));
   if(pm==="auto"||pm==="prom")addReq("Prometheus",effCfgUrl("promUrl"));
   if(k){fetchTravelStatus();if(S.cfg.auto&&nowReq-lastInvSync>=600000)sync(true)}
-  if(workerBase()){try{await syncFromWorker(true)}catch(e){}}
+  if(workerBase()){try{await syncFromWorker(true)}catch(e){workerFail()}}
   if(!reqs.length){if(!q)say(t("noProvUrl"),1);return stat("no URL")}
 
   const res=await Promise.allSettled(reqs.map(async r=>({name:r.name,data:parseStock(await getJ(r.url),r.name)})));
@@ -905,7 +906,7 @@ async function fetchStock(q){
       hs.push({peak:tr.peak,restockAt:tr.restockAt,halfAt:tr.halfAt,zeroAt:evTs,halfMs:tr.halfAt?tr.halfAt-tr.restockAt:0,sellMs:evTs-tr.restockAt,waitMs:tr.lastWaitMs||0});
       if(hs.length>30)hs.shift();
      }
-     newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | SOLD_OUT | qty=0 | sell_dur=${tr.restockAt?Math.round((evTs-tr.restockAt)/6e4)+"m":"-"}`);
+     newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | SOLD_OUT | qty=0 | sell_dur=${tr.restockAt?(isFast(n)?((evTs-tr.restockAt)/6e4).toFixed(1):Math.round((evTs-tr.restockAt)/6e4))+"m":"-"}`);
     }
    }else{
     if(nw.q===0)S.zero[n]=S.zero[n]||evTs;
@@ -994,13 +995,19 @@ twoStep($("clr"),()=>t("clr"),()=>{S.ev={};S.zero={};S.hist={};S.track={};S.cutE
 twoStep($("rst"),()=>t("rst"),()=>{S.chk={};save();go()});
 $("defs").onclick=()=>{const k=S.cfg.key,lg=S.cfg.lang,vw=S.cfg.view;S.cfg=JSON.parse(JSON.stringify(DEF));S.cfg.key=k;S.cfg.lang=lg;S.cfg.view=vw;save();settings();applyChrome();go()};
 
+let wsync=null;
+const workerFail=()=>stat(S.cfg.lang==="en"?"worker unreachable":"worker tidak terjangkau");
 if(workerBase()){
- syncFromWorker(false).then(d=>{if(d&&d.ok){go();stat("worker sync")}}).catch(()=>{});
+ wsync=syncFromWorker(false).then(d=>{if(d&&d.ok){stat("worker sync");return true}workerFail();return false}).catch(()=>{workerFail();return false});
 }else if(isLocal()&&location.protocol.startsWith("http")){
  fetch("/api/logs").then(r=>r.json()).then(d=>{if(d&&d.ok&&d.text){const ls=d.text.split(/\r?\n/).filter(Boolean);parseSummaryLines(ls);if(!S.logs.length){S.logs=ls.slice(-1000)}save();if(tab==="S")renderLogs()}}).catch(()=>{});
 }
 
 $("cap").value=capv();$("cap").oninput=()=>{S.cfg.cap=+$("cap").value||19;save();prf()};$("sortm").value=S.cfg.sortm||"h";$("sortm").onchange=()=>{S.cfg.sortm=$("sortm").value;save();prf()};$("fee").value=S.cfg.fee||"5";$("fee").onchange=()=>{S.cfg.fee=$("fee").value;save();prf()};$("pr").onclick=()=>loadProfit(true);
-settings();applyChrome();go();setAuto();if(!S.cfg.auto)fetchStock(true);setInterval(tickCd,1000);setInterval(()=>{if(tab==="T")travel()},20000);
+settings();applyChrome();
+const fresh=!S.stkT&&!Object.keys(S.hist||{}).length&&!Object.keys(S.ev||{}).length;
+if(wsync&&fresh){$("grid").innerHTML=`<div class="box">${S.cfg.lang==="en"?"Loading worker data…":"Memuat data worker…"}</div>`;Promise.race([wsync,new Promise(r=>setTimeout(r,3000))]).then(()=>go())}else go();
+if(wsync)wsync.then(ok=>{if(ok)go()});
+setAuto();if(!S.cfg.auto)fetchStock(true);setInterval(tickCd,1000);setInterval(()=>{if(tab==="T")travel()},20000);
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script></body></html>

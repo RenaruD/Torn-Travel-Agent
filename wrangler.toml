@@ -3,8 +3,9 @@ main = "worker.js"
 compatibility_date = "2026-01-01"
 
 [triggers]
-# Berjalan tiap 2 menit (720x/hari) agar aman di bawah batas 1.000 KV write/hari paket gratis
-crons = ["*/2 * * * *"]
+# Berjalan tiap 1 menit; tiap eksekusi polling 2x (jarak 30 detik). KV hanya ditulis saat ada event atau heartbeat +-3 menit
+# (lihat runCron di worker.js) agar tetap di bawah batas 1.000 write/hari paket gratis
+crons = ["* * * * *"]
 
 [vars]
 YATA_URL = "https://yata.yt/api/v1/travel/export/"
