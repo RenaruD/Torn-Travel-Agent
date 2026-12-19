@@ -12,11 +12,18 @@ const TRACK_ITEMS = [
   "wolverine plushie", "nessie plushie", "red fox plushie", "monkey plushie",
   "chamois plushie", "panda plushie", "camel plushie", "stingray plushie", "lion plushie",
   "dahlia", "banana orchid", "crocus", "orchid", "heather", "ceibo flower",
-  "edelweiss", "cherry blossom", "peony", "tribulus omanense", "african violet"
+  "edelweiss", "cherry blossom", "peony", "tribulus omanense", "african violet",
+  "shark fin", "turtle shell"
 ];
 const TRACK_SET = new Set([...TRACK_ITEMS, "xanax@can", "xanax@jap", "xanax@sou", "xanax@uni"]);
 const FLOWERS = new Set(["dahlia","banana orchid","crocus","orchid","heather","ceibo flower","edelweiss","cherry blossom","peony","tribulus omanense","african violet"]);
-const gapMs = n => (FLOWERS.has(n) ? 60 : 25) * 60000;
+// Item "laku keras" (habis dalam hitungan menit): tanpa jarak minimal antar restock,
+// restock = kenaikan stok >= FAST_MIN (ubah angka di bawah ini lalu upload ulang worker.js),
+// hanya RESTOCK dan SOLD_OUT yang dicatat (HALF_50% dilewati).
+const FAST_SET = new Set(["xanax@can", "xanax@jap", "xanax@sou", "xanax@uni", "shark fin", "turtle shell"]);
+const FAST_MIN = 100;
+const isFast = n => FAST_SET.has(n);
+const gapMs = n => isFast(n) ? 0 : (FLOWERS.has(n) ? 60 : 25) * 60000;
 const STATE_KEY = "torn_tracker_state_v1";
 const MIN_POLL_MS = 45000;
 
@@ -245,7 +252,7 @@ async function runPoll(env, force = false) {
     if (!o || o.q !== nw.q || o.u !== nw.u) changed = true;
 
     if (o) {
-      if ((o.q === 0 && nw.q >= 50) || (nw.q - o.q >= Math.max(50, o.q * 0.2))) {
+      if (isFast(n) ? (nw.q - o.q >= FAST_MIN) : ((o.q === 0 && nw.q >= 50) || (nw.q - o.q >= Math.max(50, o.q * 0.2)))) {
         const a = S.ev[n] || (S.ev[n] = []);
         if (!a.length || evTs - a[a.length - 1] >= gapMs(n)) {
           a.push(evTs);
@@ -256,7 +263,7 @@ async function runPoll(env, force = false) {
           delete S.zero[n];
           newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | RESTOCK | qty=${nw.q} | peak=${nw.q}${waitMs ? " | wait_dur=" + Math.round(waitMs / 60000) + "m" : ""}`);
         }
-      } else if (tr.peak > 0 && !tr.halfAt && nw.q > 0 && nw.q <= tr.peak * 0.5) {
+      } else if (!isFast(n) && tr.peak > 0 && !tr.halfAt && nw.q > 0 && nw.q <= tr.peak * 0.5) {
         tr.halfAt = evTs;
         newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | HALF_50% | qty=${nw.q}/${tr.peak} | elapsed=${Math.round((evTs - tr.restockAt) / 60000)}m`);
       } else if (o.q > 0 && nw.q === 0) {
