@@ -118,6 +118,7 @@ input,textarea,select{border-radius:3px}.rstat,.adv,.tag,.logbox{border-radius:3
    <div><span class="lbl" id="lblMaxBuf"></span><input id="maxBuf" type="number" min="5"></div>
   </div>
   <label class="row" style="margin-top:8px"><input type="checkbox" id="unchk" style="width:auto"> <span id="lblUnchk"></span></label>
+  <label class="row" style="margin-top:8px"><input type="checkbox" id="showTrv" style="width:auto"> <span id="lblShowTrv"></span></label>
   <p class="note" id="autoNote"></p>
  </div>
 
@@ -176,6 +177,7 @@ const I=[
  ["F","Edelweiss","❄️","swi",272],["F","Cherry Blossom","🌸","jap",277],["F","Peony","🌹","chi",276],
  ["F","Tribulus Omanense","🌵","uae",385],["F","African Violet","💜","sou",282]
 ];
+const PRI=[["R","Shark Fin","🦈","haw",1485],["R","Turtle Shell","🐢","haw",1486]];
 const TRAVEL_URL="https://www.torn.com/page.php?sid=travel";
 const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",workerUrl:"https://torn-travel-agent.serveraldi.workers.dev",promUrl:"https://api.prombot.co.uk/api/travel",customUrls:false,provMode:"auto",useProxy:"auto",auto:false,prof:{},tick:15,buf:5,maxBuf:10,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
 const LS="torn-tracker-v2",$=i=>document.getElementById(i);
@@ -184,14 +186,15 @@ try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
 S.cfg=Object.assign({},DEF,S.cfg);
 if(/selections=inventory&key=\{KEY\}/.test(S.cfg.urls.replace(/^#.*$/gm,""))&&!S.cfg.urls.includes("/v2/user/inventory"))S.cfg.urls=DEF.urls;
 S.cfg.mins=Object.assign({},S.cfg.mins);for(const c of Object.keys(S.cfg.mins)){if(!C[c]||Math.abs(S.cfg.mins[c]-C[c][2])>Math.max(5,C[c][2]*0.25))delete S.cfg.mins[c]}S.cfg.prof=Object.assign({},S.cfg.prof);
-const TRACK_SET=new Set([...I.map(i=>i[1].toLowerCase()),...["can","jap","sou","uni"].map(c=>"xanax@"+c)]);
+const TRACK_SET=new Set([...I.map(i=>i[1].toLowerCase()),...PRI.map(i=>i[1].toLowerCase()),...["can","jap","sou","uni"].map(c=>"xanax@"+c)]);
+const FAST_MIN=100,FAST_SET=new Set([...PRI.map(i=>i[1].toLowerCase()),...["can","jap","sou","uni"].map(c=>"xanax@"+c)]),isFast=n=>FAST_SET.has(n);
 S.ev=S.ev||{};S.zero=S.zero||{};S.track=S.track||{};S.hist=S.hist||{};S.summary=S.summary||{};S.logs=Array.isArray(S.logs)?S.logs:[];S.provInfo=S.provInfo||{};
 let tab="P",filt="Semua",nextAutoAt=0,deckOpen=false;
 
 const TR={
  id:{
   syncBtn:"🔄 Sinkron Inventaris",stockBtn:"📦 Ambil Stok",autoOn:"⏱ Otomatis: AKTIF (45–60d)",autoOff:"⏱ Otomatis: NONAKTIF",
-  tabs:{P:"Plushie",F:"Flower",T:"Travel",S:"Setelan"},all:"Semua",search:"🔍 Cari item / negara...",
+  tabs:{P:"Plushie",F:"Flower",R:"Priority",T:"Travel",S:"Setelan"},all:"Semua",search:"🔍 Cari item / negara...",
   haveBtn:"✔ Sudah punya",markBtn:"Tandai punya",empty:"Tidak ada hasil.",
   cntP:" plushie",cntF:" flower",full:" 🎉 set lengkap",
   clk:"Jam: WIB (GMT+7)",prov:"Provider Stock (YATA / Prometheus)",fly:"Status Penerbangan",
@@ -204,6 +207,7 @@ const TR={
   lblSrcFold:"🔌 Sumber Stok, Worker & URL",lblCustomUrls:"Ubah URL Worker / YATA / Prometheus sendiri",lblTick:"Tick Kota (mnt)",lblBuf:"Jeda Min (mnt)",lblMaxBuf:"Maks Telat (mnt)",
   autoNote:"Mode Otomatis mengambil stok setiap 45–60 detik serta menyinkronkan inventaris tiap 10 menit atau saat mendarat kembali di Torn.",
   lblUnchk:"Sinkron juga menghapus centang jika jumlahnya 0",
+  lblShowTrv:"Tampilkan tab Travel",
   lblMins:"✈️ Waktu Terbang Standard (Menit)",
   lblProf:"📊 Siklus Restock per Item (Menit)",
   lblProfNote:"Kiri: lama stok kosong sebelum restock. Kanan: lama stok habis terjual setelah restock.",
@@ -229,7 +233,7 @@ const TR={
  },
  en:{
   syncBtn:"🔄 Sync Inventory",stockBtn:"📦 Fetch Stock",autoOn:"⏱ Auto: ON (45–60s)",autoOff:"⏱ Auto: OFF",
-  tabs:{P:"Plushie",F:"Flower",T:"Travel",S:"Settings"},all:"All",search:"🔍 Search item / country...",
+  tabs:{P:"Plushie",F:"Flower",R:"Priority",T:"Travel",S:"Settings"},all:"All",search:"🔍 Search item / country...",
   haveBtn:"✔ Owned",markBtn:"Mark owned",empty:"No results.",
   cntP:" plushies",cntF:" flowers",full:" 🎉 full set",
   clk:"Time: WIB (GMT+7)",prov:"Stock Providers (YATA / Prometheus)",fly:"Flight Status",
@@ -242,6 +246,7 @@ const TR={
   lblSrcFold:"🔌 Stock Providers, Worker & URLs",lblCustomUrls:"Use custom Worker / YATA / Prometheus URLs",lblTick:"City Tick (m)",lblBuf:"Min Delay (m)",lblMaxBuf:"Max Delay (m)",
   autoNote:"Auto mode polls stock every 45–60s and syncs inventory every 10 min or upon returning to Torn.",
   lblUnchk:"Sync also unchecks items when quantity is 0",
+  lblShowTrv:"Show Travel tab",
   lblMins:"✈️ Standard Flight Times (Minutes)",
   lblProf:"📊 Restock Cycle per Item (Minutes)",
   lblProfNote:"Left: empty duration before restock. Right: sell-out duration after restock.",
@@ -294,7 +299,7 @@ function applyChrome(){
  $("lblProvMode").textContent=t("lblProvMode");$("lblProxy").textContent=t("lblProxy");
  $("lblWorker").textContent=t("lblWorker");$("lblYata").textContent=t("lblYata");$("lblProm").textContent=t("lblProm");
  $("lblSrcFold").textContent=t("lblSrcFold");$("lblCustomUrls").textContent=t("lblCustomUrls");$("lblTick").textContent=t("lblTick");$("lblBuf").textContent=t("lblBuf");$("lblMaxBuf").textContent=t("lblMaxBuf");
- $("autoNote").textContent=t("autoNote");$("lblUnchk").textContent=t("lblUnchk");
+ $("autoNote").textContent=t("autoNote");$("lblUnchk").textContent=t("lblUnchk");$("lblShowTrv").textContent=t("lblShowTrv");
  $("lblMins").textContent=t("lblMins");$("lblProf").textContent=t("lblProf");$("lblProfNote").textContent=t("lblProfNote");
  $("lblLogTitle").textContent=t("lblLogTitle");
  $("dlLog").textContent=t("dlLog");$("ldLog").textContent=t("ldLog");$("clrLog").textContent=t("clrLog");
@@ -303,15 +308,16 @@ function applyChrome(){
  renderLogs();
 }
 
+const tabItems=k=>k==="R"?PRI:I.filter(i=>i[0]===k);
 function tabs(){
- const defs=[["P","🧸",t("tabs").P],["F","🌸",t("tabs").F],["X","💊","Xanax"],["M","💰","Profit"],["T","✈️",t("tabs").T],["S","⚙️",t("tabs").S]];
+ const defs=[["P","🧸",t("tabs").P],["F","🌸",t("tabs").F],["X","💊","Xanax"],["M","💰","Profit"],["R","🎯",t("tabs").R],...(S.cfg.showTrv?[["T","✈️",t("tabs").T]]:[]),["S","⚙️",t("tabs").S]];
  $("tabs").innerHTML=defs.map(x=>`<button class="tab ${x[0]===tab?"on":""}" data-t="${x[0]}" title="${x[2]}" aria-label="${x[2]}">${x[0]===tab?x[1]+" "+x[2]:x[1]}</button>`).join("");
  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;filt=t("all");go()});
 }
-function go(){tabs();$("list").hidden=!(tab==="P"||tab==="F");$("trv").hidden=tab!=="T";$("xan").hidden=tab!=="X";if(tab==="X")xan();$("prf").hidden=tab!=="M";if(tab==="M"){prf();loadProfit()}$("set").hidden=tab!=="S";if(tab==="P"||tab==="F"){chips();list()}if(tab==="T")travel();if(tab==="S")renderLogs()}
+function go(){if(tab==="T"&&!S.cfg.showTrv)tab="P";tabs();$("list").hidden=!(tab==="P"||tab==="F"||tab==="R");$("trv").hidden=tab!=="T";$("xan").hidden=tab!=="X";if(tab==="X")xan();$("prf").hidden=tab!=="M";if(tab==="M"){prf();loadProfit()}$("set").hidden=tab!=="S";if(tab==="P"||tab==="F"||tab==="R"){chips();list()}if(tab==="T")travel();if(tab==="S")renderLogs()}
 function chips(){
  const allLbl=t("all");
- const cs=[allLbl,...new Set(I.filter(i=>i[0]===tab).map(i=>C[i[3]][0]))];
+ const cs=[allLbl,...new Set(tabItems(tab).map(i=>C[i[3]][0]))];
  if(!cs.includes(filt))filt=allLbl;
  $("chips").innerHTML=cs.map(c=>`<button class="chip ${c===filt?"on":""}" data-c="${c}">${c}</button>`).join("");
  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filt=b.dataset.c;chips();list()});
@@ -320,7 +326,7 @@ function chips(){
 const MIN_EV=6;
 const FLOWERS=new Set(I.filter(i=>i[0]==="F").map(i=>i[1].toLowerCase()));
 const PROF=Object.fromEntries(I.filter(i=>i[3]!=="city").map(i=>[i[1].toLowerCase(),i[0]==="F"?{w:60,s:275}:{w:15,s:i[1]==="Wolverine Plushie"?43:30}]));
-const gapMs=n=>(FLOWERS.has(n)?60:25)*6e4;
+const gapMs=n=>isFast(n)?0:(FLOWERS.has(n)?60:25)*6e4;
 const clean=(a,n)=>a.reduce((r,x)=>{if(!r.length||x-r[r.length-1]>=gapMs(n))r.push(x);return r},[]);
 const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 
@@ -568,12 +574,12 @@ function prf(){
 function list(){
  if(tab==="X")return xan();
  if(tab==="M")return prf();
- const q=$("q").value.toLowerCase(),all=I.filter(i=>i[0]===tab),allLbl=t("all");
+ const q=$("q").value.toLowerCase(),all=tabItems(tab),allLbl=t("all");
  const v=all.filter(i=>(filt===allLbl||C[i[3]][0]===filt)&&(i[1]+C[i[3]][0]).toLowerCase().includes(q));
  const cardHtml=i=>`<div class="card ${S.chk[i[1]]?"done":""}">${iconHtml(i)}<div class="nm">${i[1]}</div>
  <div class="row">${C[i[3]][1]} <span class="tag">${C[i[3]][0]}</span>${i[3]==="city"?" <span class=\"tag\">🏪 Bits 'n' Bobs</span>":""}</div><div class="row">${badges(i[1])}</div>${fly(i[3],i[1])}
- <button class="btn" data-n="${i[1]}">${S.chk[i[1]]?t("haveBtn"):t("markBtn")}</button></div>`;
- const unowned=v.filter(i=>!S.chk[i[1]]),owned=v.filter(i=>S.chk[i[1]]);
+ ${tab==="R"?"":`<button class="btn" data-n="${i[1]}">${S.chk[i[1]]?t("haveBtn"):t("markBtn")}</button>`}</div>`;
+ const unowned=tab==="R"?v:v.filter(i=>!S.chk[i[1]]),owned=tab==="R"?[]:v.filter(i=>S.chk[i[1]]);
  let htmlOut=unowned.map(cardHtml).join("");
  if(owned.length){
   const chipsHtml=owned.map(i=>`<span class="deck-chip"><img class="ico-sm" src="https://www.torn.com/images/items/${i[4]}/small.png" alt="" onerror="this.style.display='none'">${i[1].replace(" Plushie","")}${S.qty[i[1]]!=null?" ×"+S.qty[i[1]]:""}</span>`).join("");
@@ -583,6 +589,7 @@ function list(){
  const dt=$("deckToggle");if(dt)dt.onclick=()=>{deckOpen=!deckOpen;list()};
  $("grid").querySelectorAll(".btn").forEach(b=>b.onclick=()=>{S.chk[b.dataset.n]=!S.chk[b.dataset.n];save();list()});
  tickCd(false);
+ $("cnt").parentElement.hidden=(tab==="R");if(tab==="R")return;
  const g=all.filter(i=>S.chk[i[1]]).length,p=Math.round(g/all.length*100);
  $("cnt").textContent=g+" / "+all.length+(tab==="P"?t("cntP"):t("cntF"));
  $("pct").textContent="· "+p+"%"+(p===100?t("full"):"");$("fill").style.width=p+"%";
@@ -878,7 +885,7 @@ async function fetchStock(q){
    const tr=S.track[n]||(S.track[n]={peak:0,restockAt:0,halfAt:0,zeroAt:0});
    if(o&&nw.u&&o.u&&nw.u<=o.u){merged[n]=o;continue}
    if(o){
-    if((o.q===0&&nw.q>=50)||(nw.q-o.q>=Math.max(50,o.q*0.2))){
+    if(isFast(n)?(nw.q-o.q>=FAST_MIN):((o.q===0&&nw.q>=50)||(nw.q-o.q>=Math.max(50,o.q*0.2)))){
      const a=S.ev[n]||(S.ev[n]=[]);
      if(!a.length||evTs-a[a.length-1]>=gapMs(n)){
       a.push(evTs);if(a.length>30)a.shift();rs++;
@@ -888,7 +895,7 @@ async function fetchStock(q){
       delete S.zero[n];
       newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | RESTOCK | qty=${nw.q} | peak=${nw.q}${waitMs?" | wait_dur="+Math.round(waitMs/6e4)+"m":""}`);
      }
-    }else if(tr.peak>0&&!tr.halfAt&&nw.q>0&&nw.q<=tr.peak*0.5){
+    }else if(!isFast(n)&&tr.peak>0&&!tr.halfAt&&nw.q>0&&nw.q<=tr.peak*0.5){
      tr.halfAt=evTs;
      newLogs.push(`${wibFull(evTs)} WIB | ${nw.src} | ${n} | HALF_50% | qty=${nw.q}/${tr.peak} | elapsed=${Math.round((evTs-tr.restockAt)/6e4)}m`);
     }else if(o.q>0&&nw.q===0){
@@ -946,6 +953,7 @@ function settings(){
  $("customUrls").onchange=()=>{S.cfg.customUrls=$("customUrls").checked;save();applyUrlLock()};
  applyUrlLock();
  $("unchk").checked=S.cfg.unchk;$("unchk").onchange=()=>{S.cfg.unchk=$("unchk").checked;save()};
+ $("showTrv").checked=Boolean(S.cfg.showTrv);$("showTrv").onchange=()=>{S.cfg.showTrv=$("showTrv").checked;save();tabs()};
  $("mode").value=S.cfg.mode;$("mode").onchange=()=>{S.cfg.mode=$("mode").value;save();go()};
  $("mins").innerHTML=Object.keys(C).filter(c=>c!=="city").map(c=>`<div><span class="lbl">${C[c][1]} ${C[c][0]}</span><input type="number" min="1" data-c="${c}" value="${mins(c)}"></div>`).join("");
  $("prof").innerHTML=Object.keys(PROF).map(k=>{const p=Object.assign({},PROF[k],S.cfg.prof[k]||{}),it=I.find(i=>L(i[1])===k);return`<div><span class="lbl"><img class="ico-sm" src="https://www.torn.com/images/items/${it[4]}/small.png" alt="" onerror="this.style.display='none'">${it[1].replace(" Plushie","")}</span><div style="display:flex;gap:6px"><input type="number" min="1" data-k="${k}" data-f="w" value="${p.w}"><input type="number" min="1" data-k="${k}" data-f="s" value="${p.s}"></div></div>`}).join("");
