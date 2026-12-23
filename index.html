@@ -215,7 +215,7 @@ const TR={
   dlLog:"📥 Unduh Log (.txt)",ldLog:"📂 Muat Log (.txt)",clrLog:"🗑️ Reset Log",
   defs:"Kembalikan setelan awal",clr:"Hapus riwayat siklus",rst:"Hapus semua centang",
   flyTo:"✈️ Terbang ke ",flyingTo:"✈️ Sedang ke ",returnTorn:"✈️ Kembali ke Torn",landedAt:"📍 Sedang di ",bitsShop:"🏪 Buka Bits 'n' Bobs",
-  avgRestock:"Siklus restock",avgWait:"Jeda stok kosong",avgSell:"Waktu habis",lastRestock:"Restock terakhir",nextRestock:"Perkiraan restock berikutnya",
+  avgRestock:"Siklus restock",avgWait:"Jeda stok kosong (P25)",avgSell:"Waktu habis",lastRestock:"Restock terakhir",nextRestock:"Perkiraan restock berikutnya",
   depart:"berangkat",arrive:"tiba",oneWay:"sekali jalan",nowArr:"tiba jika terbang skrg",
   stockAvail:"Stok ",stockOut:"Habis (0)",haveQty:"Punya ×",noData:"Belum ada data (klik Ambil Stok)",
   noFlight:"Di Torn City (tidak sedang terbang)",flyingStat:"Sedang terbang ke ",
@@ -254,7 +254,7 @@ const TR={
   dlLog:"📥 Download Log (.txt)",ldLog:"📂 Load Log (.txt)",clrLog:"🗑️ Reset Log",
   defs:"Reset default settings",clr:"Clear cycle history",rst:"Clear all checkmarks",
   flyTo:"✈️ Fly to ",flyingTo:"✈️ Flying to ",returnTorn:"✈️ Returning to Torn",landedAt:"📍 Currently in ",bitsShop:"🏪 Open Bits 'n' Bobs",
-  avgRestock:"Avg restock cycle",avgWait:"Avg empty wait",avgSell:"Avg sell-out time",lastRestock:"Last restock",nextRestock:"Next restock might happen",
+  avgRestock:"Avg restock cycle",avgWait:"Empty wait (P25)",avgSell:"Avg sell-out time",lastRestock:"Last restock",nextRestock:"Next restock might happen",
   depart:"depart",arrive:"arrive",oneWay:"one way",nowArr:"arrive if flying now",
   stockAvail:"Stock ",stockOut:"Sold out (0)",haveQty:"Owned ×",noData:"No data yet (click Fetch Stock)",
   noFlight:"In Torn City (not flying)",flyingStat:"Flying to ",
@@ -330,6 +330,8 @@ const gapMs=n=>isFast(n)?0:(FLOWERS.has(n)?60:25)*6e4;
 const clean=(a,n)=>a.reduce((r,x)=>{if(!r.length||x-r[r.length-1]>=gapMs(n))r.push(x);return r},[]);
 const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 
+const pct=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,l=Math.floor(i),h=Math.min(l+1,s.length-1);return s[l]+(s[h]-s[l])*(i-l)};
+
 function cyc(n){const k=L(n),p=PROF[k];if(!p)return null;const o=Object.assign({},p,S.cfg.prof[k]||{}),ev=clean(S.ev[k]||[],k),le=ev.length?ev[ev.length-1]:0,a=Math.max(o.a||0,le);return{w:o.w,s:o.s,C:(o.w+o.s)*6e4,a,obs:le>=(o.a||0)&&le>0}}
 function histAvg(n){
  const k=L(n),hs=S.hist[k]||[],sm=S.summary[k],lo=isFast(k)?1.5e4:6e4;
@@ -345,7 +347,13 @@ function histAvg(n){
   if(h.sellMs>lo&&h.sellMs<900*6e4){sSum+=h.sellMs;sN++}
   if(h.waitMs>6e4&&h.waitMs<180*6e4){wSum+=h.waitMs;wN++}
  }
- return{avgHalf:hN?hSum/hN:0,avgSell:sN?sSum/sN:0,avgWait:wN?wSum/wN:0,hN,sN,wN};
+ // satu catatan per restock (catatan SOLD_OUT ganda diabaikan, waktu habis pertama yang dipakai)
+ const seen=new Set(),u=hs.filter(h=>!seen.has(h.restockAt)&&seen.add(h.restockAt));
+ const sells=u.map(h=>h.sellMs).filter(x=>x>0&&x<900*6e4);
+ // jeda kosong: persentil 25; jeda <=10 menit dianggap data palsu
+ const waits=u.map(h=>h.waitMs).filter(x=>x>10*6e4&&x<180*6e4);
+ const avgWait=waits.length>=4?pct(waits,.25):(wN?wSum/wN:0);
+ return{avgHalf:hN?hSum/hN:0,avgSell:sN?sSum/sN:0,avgWait,sells,hN,sN,wN};
 }
 function stats(n){
  const k=L(n),a=clean(S.ev[k]||[],k),ha=histAvg(n),last=a[a.length-1]||0;
@@ -422,7 +430,11 @@ function nextDep(c,n){
   live={ok:false,warn:true,msg:t("advEmpty")(wib(checkArr))};
  }
 
- return{d:dep,depNow,a:arr,nextR,f,fm,avgRestockMs:restockMs,avgWaitMs:waitMs,avgSellMs:sellMs,avgHalfMs:halfMs,lastR:lastObs,srcTag,live,p,q,rng,note,locked};
+ // peluang stok masih ada saat tiba, bila restock terjadi sesuai perkiraan
+ const off=arr-flyR,sl=p.sells||[];
+ const chance=!flyingHere&&off>=0&&sl.length>=5?{pc:Math.round(100*sl.filter(x=>x>off).length/sl.length),m:Math.round(off/6e4),n:sl.length}:null;
+
+ return{chance,d:dep,depNow,a:arr,nextR,f,fm,avgRestockMs:restockMs,avgWaitMs:waitMs,avgSellMs:sellMs,avgHalfMs:halfMs,lastR:lastObs,srcTag,live,p,q,rng,note,locked};
 }
 
 function matchDest(dest,c){
@@ -458,7 +470,8 @@ function fly(c,n){
  const lrTxt=x.lastR?`${wib(x.lastR)} WIB · ${ageTxt(x.lastR)}`:"-";
  const g=x.rng,cl=(S.cfg.lang==="en"?["high","medium","low"]:["tinggi","sedang","rendah"])[g.conf];
  const rtxt=`<div><b>${S.cfg.lang==="en"?"Target restock":"Target restock"}:</b> ±${wib(g.t)} (${wib(g.lo)}–${wib(g.hi)}) · ${S.cfg.lang==="en"?"confidence":"keyakinan"} <b style="color:var(--${g.conf<2?"ok":"wr"})">${cl}</b></div>`;
- const rstat=`<div class="rstat">${rtxt}<div><b>${t("avgRestock")}:</b> ${arTxt} · <b>${t("avgWait")}:</b> ${awTxt}</div><div><b>${t("avgSell")}:</b> ${asTxt} · <b>${t("lastRestock")}:</b> ${lrTxt}</div><div><b>${t("nextRestock")}:</b> ${wib(x.nextR)} WIB <b class="cd" data-d="${x.nextR}"></b></div></div>`;
+ const ch=x.chance,chtxt=ch?`<div>${S.cfg.lang==="en"?`Stock still there at restock +${ch.m} min`:`Peluang stok masih ada di restock +${ch.m} mnt`}: <b style="color:var(--${ch.pc>=70?"ok":"wr"})">${ch.pc}%</b> (${ch.n} ${S.cfg.lang==="en"?"restocks":"restock"})</div>`:"";
+ const rstat=`<div class="rstat">${rtxt}${chtxt}<div><b>${t("avgRestock")}:</b> ${arTxt} · <b>${t("avgWait")}:</b> ${awTxt}</div><div><b>${t("avgSell")}:</b> ${asTxt} · <b>${t("lastRestock")}:</b> ${lrTxt}</div><div><b>${t("nextRestock")}:</b> ${wib(x.nextR)} WIB <b class="cd" data-d="${x.nextR}"></b></div></div>`;
  const depCd=x.depNow?`<b class="cd-now">${S.cfg.lang==="en"?"· now!":"· sekarang!"}</b>`:`<b class="cd" data-d="${x.d}"></b>`;
  const nt=(x.locked?`<div class="adv wait">🔒 ${S.cfg.lang==="en"?"Schedule locked":"Jadwal dikunci"}</div>`:"")+(x.note?`<div class="adv warn">ℹ️ ${x.note}</div>`:"");
  return`${adv}${nt}<div class="row">✈️ ${dur(x.f)} · ${t("depart")} <b>${wib(x.d)}</b> WIB ${depCd} (${t("arrive")} ${wib(x.a)})</div>${rstat}${travelBtn(c)}`;
