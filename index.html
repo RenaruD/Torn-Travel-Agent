@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.torn.com; connect-src 'self' https://api.torn.com https://yata.yt https://api.prombot.co.uk https://torn-travel-agent.serveraldi.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.torn.com; connect-src 'self' https://api.torn.com https://yata.yt https://api.prombot.co.uk https://ffscouter.com https://torn-travel-agent.serveraldi.workers.dev; base-uri 'none'; form-action 'none'">
 <title>Torn Tracker</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#101215"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -109,6 +109,8 @@ input,textarea,select{border-radius:3px}.rstat,.adv,.tag,.logbox{border-radius:3
  <div class="grid" id="tg"></div>
 </section>
 
+<section id="war" hidden></section>
+
 <section id="set" hidden>
  <div class="box" style="margin-bottom:10px">
   <span class="lbl" id="lblKey" style="margin-top:0"></span><input id="key" type="password" autocomplete="off">
@@ -118,6 +120,7 @@ input,textarea,select{border-radius:3px}.rstat,.adv,.tag,.logbox{border-radius:3
    <div><span class="lbl" id="lblMaxBuf"></span><input id="maxBuf" type="number" min="5"></div>
   </div>
   <label class="row" style="margin-top:8px"><input type="checkbox" id="unchk" style="width:auto"> <span id="lblUnchk"></span></label>
+  <label class="row" style="margin-top:8px"><input type="checkbox" id="showWar" style="width:auto"> <span>War β</span></label>
   <label class="row" style="margin-top:8px"><input type="checkbox" id="showTrv" style="width:auto"> <span id="lblShowTrv"></span></label>
   <p class="note" id="autoNote"></p>
  </div>
@@ -310,11 +313,13 @@ function applyChrome(){
 
 const tabItems=k=>k==="R"?PRI:I.filter(i=>i[0]===k);
 function tabs(){
- const defs=[["P","🧸",t("tabs").P],["F","🌸",t("tabs").F],["X","💊","Xanax"],["M","💰","Profit"],["R","🎯",t("tabs").R],...(S.cfg.showTrv?[["T","✈️",t("tabs").T]]:[]),["S","⚙️",t("tabs").S]];
+ const defs=[["P","🧸",t("tabs").P],["F","🌸",t("tabs").F],["X","💊","Xanax"],["M","💰","Profit"],["R","🎯",t("tabs").R],...(S.cfg.showWar?[["W","⚔️","War β"]]:[]),...(S.cfg.showTrv?[["T","✈️",t("tabs").T]]:[]),["S","⚙️",t("tabs").S]];
  $("tabs").innerHTML=defs.map(x=>`<button class="tab ${x[0]===tab?"on":""}" data-t="${x[0]}" title="${x[2]}" aria-label="${x[2]}">${x[0]===tab?x[1]+" "+x[2]:x[1]}</button>`).join("");
  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;filt=t("all");go()});
 }
-function go(){if(tab==="T"&&!S.cfg.showTrv)tab="P";tabs();$("list").hidden=!(tab==="P"||tab==="F"||tab==="R");$("trv").hidden=tab!=="T";$("xan").hidden=tab!=="X";if(tab==="X")xan();$("prf").hidden=tab!=="M";if(tab==="M"){prf();loadProfit()}$("set").hidden=tab!=="S";if(tab==="P"||tab==="F"||tab==="R"){chips();list()}if(tab==="T")travel();if(tab==="S")renderLogs()}
+function go(){if(tab==="T"&&!S.cfg.showTrv||tab==="W"&&!S.cfg.showWar)tab="P";tabs();warTab();$("list").hidden=!(tab==="P"||tab==="F"||tab==="R");$("trv").hidden=tab!=="T";$("xan").hidden=tab!=="X";if(tab==="X")xan();$("prf").hidden=tab!=="M";if(tab==="M"){prf();loadProfit()}$("set").hidden=tab!=="S";if(tab==="P"||tab==="F"||tab==="R"){chips();list()}if(tab==="T")travel();if(tab==="S")renderLogs()}
+// War β dimuat hanya saat tabnya dibuka, supaya error di sana tidak mengganggu tab lain
+function warTab(){$("war").hidden=tab!=="W";if(window.War)return War.set(tab==="W");if(tab!=="W"||$("warjs"))return;const e=document.createElement("script");e.id="warjs";e.src="war.js";e.onload=()=>War.set(tab==="W");e.onerror=()=>{e.remove();$("war").textContent="war.js gagal dimuat"};document.body.appendChild(e)}
 function chips(){
  const allLbl=t("all");
  const cs=[allLbl,...new Set(tabItems(tab).map(i=>C[i[3]][0]))];
@@ -967,6 +972,7 @@ function settings(){
  $("customUrls").onchange=()=>{S.cfg.customUrls=$("customUrls").checked;save();applyUrlLock()};
  applyUrlLock();
  $("unchk").checked=S.cfg.unchk;$("unchk").onchange=()=>{S.cfg.unchk=$("unchk").checked;save()};
+ $("showWar").checked=Boolean(S.cfg.showWar);$("showWar").onchange=()=>{S.cfg.showWar=$("showWar").checked;save();tabs()};
  $("showTrv").checked=Boolean(S.cfg.showTrv);$("showTrv").onchange=()=>{S.cfg.showTrv=$("showTrv").checked;save();tabs()};
  $("mode").value=S.cfg.mode;$("mode").onchange=()=>{S.cfg.mode=$("mode").value;save();go()};
  $("mins").innerHTML=Object.keys(C).filter(c=>c!=="city").map(c=>`<div><span class="lbl">${C[c][1]} ${C[c][0]}</span><input type="number" min="1" data-c="${c}" value="${mins(c)}"></div>`).join("");
