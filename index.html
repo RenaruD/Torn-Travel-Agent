@@ -59,7 +59,13 @@ input:disabled{opacity:.65;cursor:not-allowed}
 .deck-icons{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .deck-chip{display:inline-flex;align-items:center;gap:5px;background:#142a1d;border:1px solid #2f5a3c;border-radius:10px;padding:4px 8px;font-size:12px;color:var(--tx)}
 .cbtn{background:transparent;color:var(--tx);border:1px solid var(--ac);border-radius:4px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer;margin-top:8px}.cbtn.on{background:var(--ac);color:#000}.cbox svg{width:100%;height:auto;font-size:9px;margin-top:8px;display:block}.cbox svg text{fill:currentColor}.crng{display:flex;gap:6px}.clist{font-size:12px;line-height:1.7;margin:6px 0}
+.tcard{height:500px;align-self:start}.tcard.open{height:auto}.tcard .tbody{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px}.tcard .tbody>*{flex-shrink:0}.tcard.open .tbody{flex:none;overflow:visible}.tcard .tbody.cut{-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}.tcard .go{margin-top:auto;flex-shrink:0}.tcard .tmore{margin-top:0;flex-shrink:0}.tmore[hidden]{display:none}
 .deck-body{margin-top:12px}
+.tabs[hidden]{display:none}.tabs .tab{flex:1 1 0;min-width:0;padding:9px 4px;font-size:13px;letter-spacing:0}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bnav button{flex:1;max-width:120px;min-width:0;background:none;border:0;border-top:2px solid transparent;color:var(--mut);font:inherit;padding:7px 2px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bnav button.on{color:var(--ac);border-top-color:var(--ac)}.bnav span{font-size:20px;line-height:1.1}.bnav small{font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.wrap,body.mobile .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .ftr{margin-top:26px;padding-top:14px;border-top:1px solid var(--bd);text-align:center;font-size:12px;color:var(--mut)}
 .ftr a{color:#c6ccd6;text-decoration:none}.ftr a:hover{text-decoration:underline}
 body{font-family:"Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
@@ -90,6 +96,7 @@ input,textarea,select{border-radius:3px}.rstat,.adv,.tag,.logbox{border-radius:3
  </div>
 </header>
 <div class="tabs" id="tabs"></div>
+<nav class="bnav" id="bnav"></nav>
 <div class="tools"><button class="b" id="sy"></button><button class="b" id="sk"></button><button class="b" id="au"></button><select id="mode" style="width:auto"><option value="1">Standard</option><option value="0.7">Airstrip (-30%)</option><option value="0.5">WLT (-50%)</option><option value="0.3">Business Class (-70%)</option></select></div>
 <p class="note" id="as"></p>
 <div class="mbox" id="mbox" hidden><div class="mh"><span class="mt" id="mt"></span><button class="mx" id="mm">–</button><button class="mx" id="mc">✕</button></div><p class="msg" id="msg"></p></div>
@@ -313,10 +320,22 @@ function applyChrome(){
 }
 
 const tabItems=k=>k==="R"?PRI:I.filter(i=>i[0]===k);
+const lastSub={};
 function tabs(){
- const defs=[["P","🧸",t("tabs").P],["F","🌸",t("tabs").F],["X","💊","Xanax"],["M","💰","Profit"],["R","🎯",t("tabs").R],...(S.cfg.showWar?[["W","⚔️","War β"]]:[]),...(S.cfg.showTrv?[["T","✈️",t("tabs").T]]:[]),["S","⚙️",t("tabs").S]];
- $("tabs").innerHTML=defs.map(x=>`<button class="tab ${x[0]===tab?"on":""}" data-t="${x[0]}" title="${x[2]}" aria-label="${x[2]}">${x[0]===tab?x[1]+" "+x[2]:x[1]}</button>`).join("");
- $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;filt=t("all");go()});
+ const n=t("tabs"),groups=[
+  ["🧸",L2("Koleksi","Collection"),[["P","🧸",n.P],["F","🌸",n.F],["X","💊","Xanax"]]],
+  ["🎯",n.R,[["R","🎯",n.R]]],
+  ...(S.cfg.showTrv?[["✈️",n.T,[["T","✈️",n.T]]]]:[]),
+  ["💰","Profit",[["M","💰","Profit"]]],
+  ["☰",L2("Lainnya","More"),[...(S.cfg.showWar?[["W","⚔️","War β"]]:[]),["S","⚙️",n.S]]]];
+ const cur=groups.findIndex(g=>g[2].some(x=>x[0]===tab)),subs=cur<0?[]:groups[cur][2];
+ if(cur>=0)lastSub[groups[cur][1]]=tab;
+ $("tabs").hidden=subs.length<2;
+ $("tabs").innerHTML=subs.map(x=>`<button class="tab ${x[0]===tab?"on":""}" data-t="${x[0]}">${x[1]} ${x[2]}</button>`).join("");
+ $("bnav").innerHTML=groups.map((g,i)=>`<button class="${i===cur?"on":""}" data-g="${i}" data-t="${g[2].length<2?g[2][0][0]:""}" aria-label="${g[1]}"><span>${g[0]}</span><small>${g[1]}</small></button>`).join("");
+ const open=k=>{tab=k;filt=t("all");go();scrollTo(0,0)};
+ $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>open(b.dataset.t));
+ $("bnav").querySelectorAll("button").forEach(b=>b.onclick=()=>{const g=groups[+b.dataset.g],last=lastSub[g[1]];open(g[2].some(x=>x[0]===last)?last:g[2][0][0])});
 }
 function go(){if(tab==="T"&&!S.cfg.showTrv||tab==="W"&&!S.cfg.showWar)tab="P";tabs();warTab();$("list").hidden=!(tab==="P"||tab==="F"||tab==="R");$("trv").hidden=tab!=="T";$("xan").hidden=tab!=="X";if(tab==="X")xan();$("prf").hidden=tab!=="M";if(tab==="M"){prf();loadProfit()}$("set").hidden=tab!=="S";if(tab==="P"||tab==="F"||tab==="R"){chips();list()}if(tab==="T")travel();if(tab==="S")renderLogs()}
 // War β dimuat hanya saat tabnya dibuka, supaya error di sana tidak mengganggu tab lain
@@ -660,6 +679,7 @@ function list(){
  $("pct").textContent="· "+p+"%"+(p===100?t("full"):"");$("fill").style.width=p+"%";
 }
 
+let trvOpen="";
 function travel(){
  const m=parseFloat($("mode").value),now=Date.now(),tk=S.cfg.tick*6e4;
  $("clk").textContent=wib(now)+" WIB";
@@ -668,7 +688,7 @@ function travel(){
  const tv=S.travel;
  $("flyStat").innerHTML=(tv&&tv.arr>now)?(L(tv.dest)==="torn"?`${t("returnTorn")} (<span class="cd-trv" data-t="${tv.arr}"></span>)`:`${t("flyingStat")}<b>${tv.dest}</b> (<span class="cd-trv" data-t="${tv.arr}"></span>)`):(tv&&tv.dest&&L(tv.dest)!=="torn"?`${t("landedAt")}<b>${tv.dest}</b>`:t("noFlight"));
 
- const bitsCard=`<div class="card"><div class="nm">🏙️ Bits 'n' Bobs (Torn City)</div><div class="row">🏪 ${t("bitsInfo")}<b>${S.cfg.tick}m</b></div><div class="pl"><span><b>${t("nextRestock")}</b></span><span>${wib(Math.ceil(now/tk)*tk)} WIB <b class="cd" data-d="${Math.ceil(now/tk)*tk}"></b></span></div><a class="go" href="https://www.torn.com/shops.php?step=bitsnbobs" target="_blank" rel="noopener">${t("bitsShop")}</a></div>`;
+ const bitsCard=`<div class="card tcard"><div class="nm">🏙️ Bits 'n' Bobs (Torn City)</div><div class="row">🏪 ${t("bitsInfo")}<b>${S.cfg.tick}m</b></div><div class="pl"><span><b>${t("nextRestock")}</b></span><span>${wib(Math.ceil(now/tk)*tk)} WIB <b class="cd" data-d="${Math.ceil(now/tk)*tk}"></b></span></div><a class="go" href="https://www.torn.com/shops.php?step=bitsnbobs" target="_blank" rel="noopener">${t("bitsShop")}</a></div>`;
 
  $("tg").innerHTML=bitsCard+Object.keys(C).filter(c=>c!=="city").map(c=>{
   const f=mins(c)*m,fm=f*6e4;
@@ -676,8 +696,17 @@ function travel(){
   const flyingHere=Boolean(tv&&tv.arr>now&&matchDest(tv.dest,c));
   const nowArrival=flyingHere?tv.arr:(now+fm);
   const recs=I.filter(i=>i[3]===c).map(i=>{const x=nextDep(c,i[1]);const ar=x.avgRestockMs?Math.round(x.avgRestockMs/6e4)+"m":"-";const aw=x.avgWaitMs?Math.round(x.avgWaitMs/6e4)+"m":"-";const as=x.avgSellMs?Math.round(x.avgSellMs/6e4)+"m":"-";const depCd=x.depNow?`<b class="cd-now">${S.cfg.lang==="en"?"· now!":"· sekarang!"}</b>`:`<b class="cd" data-d="${x.d}"></b>`;return`<div class="pl"><span>📊 ${i[1]} (${ar}/${aw}/${as}): ${t("depart")} <b>${wib(x.d)}</b> ${depCd}</span><span>${t("arrive")} ${wib(x.a)}${x.rng.conf>1?" ⚠️":""}</span></div>`}).join("");
-  return`<div class="card"><div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">✈️ ${dur(f)} ${t("oneWay")} · ${t("nowArr")}: <b>${wib(nowArrival)}</b></div><div class="row">${its}</div>${recs}${travelBtn(c)}</div>`;
+  const mine=new Set(I.filter(i=>i[3]===c).map(i=>L(i[1])));
+  const rest=Object.entries((S.all||{})[c]||{}).filter(([k])=>!mine.has(k)).map(([,v])=>v).sort((a,b)=>(b.q>0)-(a.q>0)||a.n.localeCompare(b.n));
+  const restHtml=rest.length?`<div class="trest"><div class="lbl">${L2("Item lainnya","Other items")} (${rest.length})</div><div class="row">${rest.map(v=>`<span class="tag ${v.q?"":"sz"}">${v.id?`<img class="ico-sm" loading="lazy" src="https://www.torn.com/images/items/${v.id}/small.png" alt="" onerror="this.style.display='none'">`:""}${esc(v.n).replace(/</g,"&lt;")} · ${v.q.toLocaleString("id-ID")}${v.c?` · $${v.c.toLocaleString("en-US")}`:""}</span>`).join(" ")}</div></div>`:"";
+  return`<div class="card tcard ${trvOpen===c?"open":""}" data-cc="${c}"><div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">✈️ ${dur(f)} ${t("oneWay")} · ${t("nowArr")}: <b>${wib(nowArrival)}</b></div><div class="tbody"><div class="row">${its}</div>${recs}${restHtml}</div><button class="cbtn tmore" data-more="${c}">${trvOpen===c?L2("▲ Ringkas","▲ Collapse"):L2("▼ Tampilkan semua item","▼ Show all items")}</button>${travelBtn(c)}</div>`;
  }).join("");
+ $("tg").querySelectorAll("[data-more]").forEach(b=>{
+  const body=b.previousElementSibling;
+  b.hidden=trvOpen!==b.dataset.more&&body.scrollHeight<=body.clientHeight+2;
+  body.classList.toggle("cut",!b.hidden&&trvOpen!==b.dataset.more);
+  b.onclick=()=>{const c=b.dataset.more;trvOpen=trvOpen===c?"":c;travel();document.querySelector(`#tg [data-cc="${c}"]`)?.scrollIntoView({block:"nearest"})};
+ });
  tickCd(false);
 }
 
@@ -803,6 +832,25 @@ function parseDurMs(v){
 }
 const XC=["can","jap","sou","uni"];
 const ccOf=v=>{const s=String(v||"").toLowerCase();return XC.find(c=>c===s)||(s.includes("canada")?"can":s.includes("japan")?"jap":s.includes("south africa")?"sou":s.includes("kingdom")?"uni":"")};
+// seluruh item tiap negara (bukan hanya yang dilacak) untuk kartu tab Travel
+function allItems(j){
+ const out={},find=v=>{const x=L(v||"");return x&&Object.keys(C).find(c=>c!=="city"&&(c===x||L(C[c][0])===x))};
+ for(const rt of[j.stocks,j.countries,j.data,j]){
+  if(!rt||typeof rt!=="object"||Array.isArray(rt))continue;
+  for(const[ck,cv]of Object.entries(rt)){
+   if(!cv||typeof cv!=="object")continue;
+   const cc=find(ck)||find(cv.country||cv.name),arr=Array.isArray(cv)?cv:cv.stocks||cv.items;
+   if(!cc||!Array.isArray(arr))continue;
+   const u=normTs(cv.update||cv.updated||cv.last_updated||cv.timestamp||j.timestamp||0);
+   for(const o of arr){
+    const nm=o&&(o.name||o.item_name),q=o&&(o.quantity??o.stock??o.amount);
+    if(typeof nm!=="string"||q==null)continue;
+    (out[cc]||(out[cc]={}))[L(nm)]={n:nm,id:Number(o.id??o.item_id??o.ID)||0,q:Number(q)||0,c:Number(o.cost??o.price)||0,u:normTs(o.update||o.updated||0)||u};
+   }
+  }
+ }
+ return out;
+}
 function parseStock(j,src){
  const out={},rootTs=normTs(j.timestamp||j.update||j.updated||j.last_updated||0);
  let maxU=rootTs;
@@ -921,7 +969,10 @@ async function fetchStock(q){
   if(workerBase()){try{await syncFromWorker(true)}catch(e){workerFail()}}
   if(!reqs.length){if(!q)say(t("noProvUrl"),1);return stat("no URL")}
 
-  const res=await Promise.allSettled(reqs.map(async r=>({name:r.name,data:parseStock(await getJ(r.url),r.name)})));
+  const res=await Promise.allSettled(reqs.map(async r=>{const j=await getJ(r.url);return{name:r.name,data:parseStock(j,r.name),all:allItems(j)}}));
+  const every={};
+  for(const r of res)if(r.status==="fulfilled")for(const[cc,m]of Object.entries(r.value.all))for(const[nm,v]of Object.entries(m)){const d=every[cc]||(every[cc]={}),p=d[nm];if(!p||v.u>p.u)d[nm]={...v,id:v.id||p?.id||0};else if(!p.id)p.id=v.id}
+  if(Object.keys(every).length){S.all=every;save()}
   const merged={},notes=[],errs=[],pInfo={};
   for(let i=0;i<res.length;i++){
    const nm=reqs[i].name,r=res[i];
