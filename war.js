@@ -74,7 +74,7 @@ function draw(){
   ffOn&&ffMsg&&`<div class="adv warn">${esc(ffMsg)}</div>`,
   !manual&&s&&`<div><b>${s.map(f=>`${esc(f.name)} ${+f.score||0}`).join(" — ")}</b> (target ${+war.target||"-"})${war.start*1000>Date.now()?` · ${tr("mulai dalam","starts in")} <b data-end="${war.start*1000}">${left(war.start*1000)}</b>`:""}</div>`,
   foe&&`<div>${tr("Musuh","Enemy")}: <b>${esc(foe.name||"ID "+foe.id)}</b> · ${list.filter(m=>m.status?.state==="Okay").length}/${list.length} ${tr("siap","ready")}</div>`,
-  chain&&`<div>⛓ Chain <b>${+chain.n}/${+chain.max}</b> · <b data-end="${chain.end}" data-chain>${left(chain.end)}</b></div>`,
+  chain&&`<div><i class='i i-link'></i> Chain <b>${+chain.n}/${+chain.max}</b> · <b data-end="${chain.end}" data-chain>${left(chain.end)}</b></div>`,
   `<div>${tr("Diperbarui","Updated")} <b id="wage">${at?Math.round((Date.now()-at)/1000):"-"}</b> ${tr("detik lalu","s ago")}</div>`
  ].filter(Boolean).join("");
  const empty=!list.length&&at&&!err?`<p class="note">${tr("Tidak ada ranked war. Isi ID faksi untuk mode uji.","No ranked war. Enter a faction ID to test.")}</p>`:"";

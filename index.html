@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.torn.com; connect-src 'self' https://api.torn.com https://yata.yt https://api.prombot.co.uk https://ffscouter.com https://torn-travel-agent.serveraldi.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://www.torn.com; connect-src 'self' https://api.torn.com https://yata.yt https://api.prombot.co.uk https://ffscouter.com https://torn-travel-agent.serveraldi.workers.dev; base-uri 'none'; form-action 'none'">
 <title>Torn Tracker</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#101215"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#101215;--card:#171b21;--c2:#1f242c;--tx:#e8eaed;--mut:#8b929c;--ac:#ff6a13;--ok:#35d07f;--bd:#2a303a;--wr:#ffb020;--bad:#e0505c}
 *{box-sizing:border-box}
@@ -69,7 +70,8 @@ input:disabled{opacity:.65;cursor:not-allowed}
 .wrap,body.mobile .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .ftr{margin-top:26px;padding-top:14px;border-top:1px solid var(--bd);text-align:center;font-size:12px;color:var(--mut)}
 .ftr a{color:#c6ccd6;text-decoration:none}.ftr a:hover{text-decoration:underline}
-body{font-family:"Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+body{font-family:"Space Grotesk",system-ui,sans-serif}
+button,input,select,textarea,.go{font-family:inherit}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}.logo{width:42px;height:42px;object-fit:contain;flex:none}
 .hdr h1{font-size:22px;letter-spacing:.07em;text-transform:uppercase;line-height:1.05}body.mobile .hdr h1{font-size:19px}
 .sub{display:block;color:var(--ac);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
@@ -87,19 +89,65 @@ input,textarea,select{border-radius:3px}.rstat,.adv,.tag,.logbox{border-radius:3
 .lbl,.deck-title{text-transform:uppercase;letter-spacing:.07em}
 .sys{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.w{background:var(--wr);box-shadow:0 0 8px var(--wr)}.dot.e{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.i{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.i-sync{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M20%2011a8%208%200%200%200-14-4L4%209M4%204v5h5M4%2013a8%208%200%200%200%2014%204l2-2M20%2020v-5h-5%27/%3E%3C/svg%3E")}
+.i-box{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203l8%204.5v9L12%2021l-8-4.5v-9zM4%207.5l8%204.5%208-4.5M12%2012v9%27/%3E%3C/svg%3E")}
+.i-timer{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2713%27%20r%3D%278%27/%3E%3Cpath%20d%3D%27M12%2013V9M9%202h6%27/%3E%3C/svg%3E")}
+.i-bear{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2713%27%20r%3D%277.5%27/%3E%3Ccircle%20cx%3D%275.5%27%20cy%3D%276%27%20r%3D%272.5%27/%3E%3Ccircle%20cx%3D%2718.5%27%20cy%3D%276%27%20r%3D%272.5%27/%3E%3Cpath%20d%3D%27M9%2011h.01M15%2011h.01M10%2015q2%202%204%200%27/%3E%3C/svg%3E")}
+.i-flower{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%272.5%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%276%27%20r%3D%273%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2718%27%20r%3D%273%27/%3E%3Ccircle%20cx%3D%276%27%20cy%3D%2712%27%20r%3D%273%27/%3E%3Ccircle%20cx%3D%2718%27%20cy%3D%2712%27%20r%3D%273%27/%3E%3C/svg%3E")}
+.i-pill{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M10.5%2020.5a5%205%200%200%201-7-7l10-10a5%205%200%200%201%207%207zM8.5%208.5l7%207%27/%3E%3C/svg%3E")}
+.i-target{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%275%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%271%27/%3E%3C/svg%3E")}
+.i-plane{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M21%2015v-2l-8-5V3.5a1%201%200%200%200-2%200V8l-8%205v2l8-2.5V18l-2%201.5V21l3-1%203%201v-1.5L13%2018v-5.5z%27/%3E%3C/svg%3E")}
+.i-coin{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27/%3E%3Cpath%20d%3D%27M15%209q-1-1.5-3-1.5c-4%200-4%204.5%200%204.5s4%204.5%200%204.5q-2%200-3-1.5M12%206v1.5M12%2016.5V18%27/%3E%3C/svg%3E")}
+.i-menu{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%207h16M4%2012h16M4%2017h16%27/%3E%3C/svg%3E")}
+.i-swords{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204l11%2011M20%204L9%2015M13%2017l4-4M11%2017l-4-4M15%2015l5%205M9%2015l-5%205%27/%3E%3C/svg%3E")}
+.i-gear{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%277%27/%3E%3Cpath%20d%3D%27M12%202v3M12%2019v3M2%2012h3M19%2012h3M5%205l2%202M17%2017l2%202M19%205l-2%202M7%2017l-2%202%27/%3E%3C/svg%3E")}
+.i-check{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2012l5%205%209-10%27/%3E%3C/svg%3E")}
+.i-plug{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%203v5M15%203v5M6%208h12v3a6%206%200%200%201-12%200zM12%2017v4%27/%3E%3C/svg%3E")}
+.i-bars{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2020v-8M12%2020V5M19%2020v-12%27/%3E%3C/svg%3E")}
+.i-note{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%203h9l4%204v14H6zM15%203v4h4M9%2012h7M9%2016h7%27/%3E%3C/svg%3E")}
+.i-down{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%204v11M7%2011l5%205%205-5M4%2020h16%27/%3E%3C/svg%3E")}
+.i-folder{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%206h6l2%202h10v11H3z%27/%3E%3C/svg%3E")}
+.i-trash{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%207h16M9%207V4h6v3M6%207l1%2013h10l1-13%27/%3E%3C/svg%3E")}
+.i-pin{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2021s7-6%207-12a7%207%200%200%200-14%200c0%206%207%2012%207%2012z%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%279%27%20r%3D%272.5%27/%3E%3C/svg%3E")}
+.i-store{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%209l2-5h12l2%205zM5%209v11h14V9M10%2020v-6h4v6%27/%3E%3C/svg%3E")}
+.i-city{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2021h18M5%2021V8h6v13M11%2021V3h8v18M14%207h2M14%2011h2M14%2015h2M7.5%2012h1M7.5%2016h1%27/%3E%3C/svg%3E")}
+.i-cards{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%207h11v14H8zM5%2017V3h11%27/%3E%3C/svg%3E")}
+.i-monitor{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%204h18v12H3zM8%2020h8M12%2016v4%27/%3E%3C/svg%3E")}
+.i-phone{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M7%203h10v18H7zM11%2018h2%27/%3E%3C/svg%3E")}
+.i-chart{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204v16h16M7%2015l4-5%203%203%205-7%27/%3E%3C/svg%3E")}
+.i-clock{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27/%3E%3Cpath%20d%3D%27M12%207v5l3%202%27/%3E%3C/svg%3E")}
+.i-warn{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%204l9%2016H3zM12%2010v4M12%2017h.01%27/%3E%3C/svg%3E")}
+.i-info{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27/%3E%3Cpath%20d%3D%27M12%2011v5M12%208h.01%27/%3E%3C/svg%3E")}
+.i-lock{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2011h14v10H5zM8%2011V7a4%204%200%200%201%208%200v4%27/%3E%3C/svg%3E")}
+.i-link{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M10%2014a4%204%200%200%200%206%200l3-3a4%204%200%200%200-6-6l-1%201M14%2010a4%204%200%200%200-6%200l-3%203a4%204%200%200%200%206%206l1-1%27/%3E%3C/svg%3E")}
+.sdot{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--ok);margin-right:.25em}
+.cc{display:inline-block;font:600 10px/1.5 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--bd);border-radius:2px;padding:0 4px;color:var(--mut);vertical-align:.1em}
+.emo .fb{color:var(--mut)}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}.ctl .b{padding:9px 4px;font-size:13px}
+.statrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.statrow select{width:auto;max-width:46%;padding:7px 8px;font-size:12.5px;flex:none}
+.sys{justify-content:flex-start;margin:0;min-width:0;text-transform:none;letter-spacing:0}.sys .dot{flex:none}.sys b{font-size:12px;letter-spacing:.06em}.sys small,.sys span{display:block;font-size:11px;color:var(--mut)}.sys .bad.w{color:var(--wr)}.sys .bad.e{color:var(--bad)}
+#chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}#chips .chip{flex:none}
+.rstat{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:9px 10px}.rstat>div{min-width:0}.rstat>div.w{grid-column:1/-1}.rstat span{display:block;font-size:11px;color:var(--mut)}.rstat b{display:block;font-size:12.5px;font-weight:600}.rstat b .cd{display:inline;font-size:inherit;color:var(--ok)}.rstat em{font-style:normal}.rstat small{font-size:11px;color:var(--mut);font-weight:400}
+.tag,.tag.q,.tag.s,.tag.sz,.tag.src{background:transparent;border:1px solid var(--bd)}.tag.q{color:var(--ac)}.tag.s{color:var(--ok)}.tag.sz{color:#ff8f9c}.tag.src{color:var(--mut)}
+.adv,.adv.warn,.adv.wait{background:transparent;border:1px solid var(--bd)}
+.done .btn{background:transparent;color:var(--ok);border-color:var(--ok)}
+.act{display:flex;gap:8px;margin-top:auto}.act .go{flex:2;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}.act .btn{flex:1;min-width:0;margin:0;font-size:12px;padding:8px 4px}
+.cd,.cd-trv,.cd-now,.rstat b,.tag,.row b,.pl span,.ti>div:last-child b,#clk,#cnt,.sys small,.cbox svg text,.clist b,input[type=number]{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+@media (max-width:600px){.hdr{gap:6px}.brand{gap:7px}.logo{width:34px;height:34px}.hdr h1,body.mobile .hdr h1{font-size:16px;letter-spacing:.03em}.sub{font-size:9px;letter-spacing:.06em}.stripe{display:none}.pill{padding:6px 8px;font-size:11px}}
 [hidden]{display:none!important}
 </style></head><body><div class="wrap">
 <header class="hdr">
  <div class="brand"><img class="logo" src="logo.png" alt=""><div><h1>Torn Tracker</h1><span class="sub">// Informant network</span></div></div><i class="stripe"></i>
  <div class="hctrl">
-  <button class="pill" id="langBtn" title="Bahasa / Language">🇮🇩 ID</button>
-  <button class="pill" id="viewBtn" title="Tampilan / Layout">🖥️ Desktop</button>
+  <button class="pill" id="langBtn" title="Bahasa / Language">ID</button>
+  <button class="pill" id="viewBtn" title="Tampilan / Layout"><i class='i i-monitor'></i> Desktop</button>
  </div>
 </header>
 <div class="tabs" id="tabs"></div>
 <nav class="bnav" id="bnav"></nav>
-<div class="tools"><button class="b" id="sy"></button><button class="b" id="sk"></button><button class="b" id="au"></button><select id="mode" style="width:auto"><option value="1">Standard</option><option value="0.7">Airstrip (-30%)</option><option value="0.5">WLT (-50%)</option><option value="0.3">Business Class (-70%)</option></select></div>
-<p class="note" id="as"></p>
+<div class="ctl"><button class="b" id="sy"></button><button class="b" id="sk"></button><button class="b" id="au"></button></div>
+<div class="statrow"><div class="sys" id="sys"></div><select id="mode"><option value="1">Standard</option><option value="0.7">Airstrip (-30%)</option><option value="0.5">WLT (-50%)</option><option value="0.3">Business Class (-70%)</option></select></div>
 <div class="mbox" id="mbox" hidden><div class="mh"><span class="mt" id="mt"></span><button class="mx" id="mm">–</button><button class="mx" id="mc">✕</button></div><p class="msg" id="msg"></p></div>
 
 <section id="list">
@@ -178,18 +226,18 @@ input,textarea,select{border-radius:3px}.rstat,.adv,.tag,.logbox{border-radius:3
 <footer class="ftr" id="ftr"></footer>
 </div>
 <script>
-const C={city:["Torn City","🏙️",0],mex:["Mexico","🇲🇽",25],cay:["Cayman Islands","🇰🇾",33],can:["Canada","🇨🇦",39],haw:["Hawaii","🏝️",127],uni:["United Kingdom","🇬🇧",151],arg:["Argentina","🇦🇷",158],swi:["Switzerland","🇨🇭",166],jap:["Japan","🇯🇵",213],chi:["China","🇨🇳",229],uae:["UAE","🇦🇪",257],sou:["South Africa","🇿🇦",281]};
+const C={city:["Torn City","<span class='cc'>TC</span>",0],mex:["Mexico","<span class='cc'>MX</span>",25],cay:["Cayman Islands","<span class='cc'>KY</span>",33],can:["Canada","<span class='cc'>CA</span>",39],haw:["Hawaii","<span class='cc'>HI</span>",127],uni:["United Kingdom","<span class='cc'>UK</span>",151],arg:["Argentina","<span class='cc'>AR</span>",158],swi:["Switzerland","<span class='cc'>CH</span>",166],jap:["Japan","<span class='cc'>JP</span>",213],chi:["China","<span class='cc'>CN</span>",229],uae:["UAE","<span class='cc'>AE</span>",257],sou:["South Africa","<span class='cc'>ZA</span>",281]};
 const I=[
- ["P","Sheep Plushie","🐑","city",186],["P","Teddy Bear Plushie","🧸","city",187],["P","Kitten Plushie","🐱","city",215],
- ["P","Jaguar Plushie","🐆","mex",258],["P","Wolverine Plushie","🦡","can",261],["P","Nessie Plushie","🦕","uni",266],
- ["P","Red Fox Plushie","🦊","uni",268],["P","Monkey Plushie","🐒","arg",269],["P","Chamois Plushie","🐐","swi",273],
- ["P","Panda Plushie","🐼","chi",274],["P","Camel Plushie","🐫","uae",384],["P","Stingray Plushie","🦈","cay",618],["P","Lion Plushie","🦁","sou",281],
- ["F","Dahlia","🌺","mex",260],["F","Banana Orchid","🍌","cay",617],["F","Crocus","🌷","can",263],
- ["F","Orchid","🪻","haw",264],["F","Heather","🌿","uni",267],["F","Ceibo Flower","🌸","arg",271],
- ["F","Edelweiss","❄️","swi",272],["F","Cherry Blossom","🌸","jap",277],["F","Peony","🌹","chi",276],
- ["F","Tribulus Omanense","🌵","uae",385],["F","African Violet","💜","sou",282]
+ ["P","Sheep Plushie","","city",186],["P","Teddy Bear Plushie","","city",187],["P","Kitten Plushie","","city",215],
+ ["P","Jaguar Plushie","","mex",258],["P","Wolverine Plushie","","can",261],["P","Nessie Plushie","","uni",266],
+ ["P","Red Fox Plushie","","uni",268],["P","Monkey Plushie","","arg",269],["P","Chamois Plushie","","swi",273],
+ ["P","Panda Plushie","","chi",274],["P","Camel Plushie","","uae",384],["P","Stingray Plushie","","cay",618],["P","Lion Plushie","","sou",281],
+ ["F","Dahlia","","mex",260],["F","Banana Orchid","","cay",617],["F","Crocus","","can",263],
+ ["F","Orchid","","haw",264],["F","Heather","","uni",267],["F","Ceibo Flower","","arg",271],
+ ["F","Edelweiss","","swi",272],["F","Cherry Blossom","","jap",277],["F","Peony","","chi",276],
+ ["F","Tribulus Omanense","","uae",385],["F","African Violet","","sou",282]
 ];
-const PRI=[["R","Shark Fin","🦈","haw",1485],["R","Turtle Shell","🐢","haw",1486]];
+const PRI=[["R","Shark Fin","","haw",1485],["R","Turtle Shell","","haw",1486]];
 const TRAVEL_URL="https://www.torn.com/page.php?sid=travel";
 const DEF={key:"",urls:"https://api.torn.com/v2/user/inventory?cat=Plushie&limit=100&key={KEY}\nhttps://api.torn.com/v2/user/inventory?cat=Flower&limit=100&key={KEY}\nhttps://api.torn.com/user/?selections=display&key={KEY}\n#https://api.torn.com/user/?selections=inventory&key={KEY}",stockUrl:"https://yata.yt/api/v1/travel/export/",workerUrl:"https://torn-travel-agent.serveraldi.workers.dev",promUrl:"https://api.prombot.co.uk/api/travel",customUrls:false,provMode:"auto",useProxy:"auto",auto:false,prof:{},tick:15,buf:5,maxBuf:10,mode:"1",unchk:false,mins:{},lang:"id",view:"desktop"};
 const LS="torn-tracker-v2",$=i=>document.getElementById(i);
@@ -205,10 +253,10 @@ let tab="P",filt="Semua",nextAutoAt=0,deckOpen=false;
 
 const TR={
  id:{
-  syncBtn:"🔄 Sinkron Inventaris",stockBtn:"📦 Ambil Stok",autoOn:"⏱ Otomatis: AKTIF (45–60d)",autoOff:"⏱ Otomatis: NONAKTIF",
-  tabs:{P:"Plushie",F:"Flower",R:"Priority",T:"Travel",S:"Setelan"},all:"Semua",search:"🔍 Cari item / negara...",
-  haveBtn:"✔ Sudah punya",markBtn:"Tandai punya",empty:"Tidak ada hasil.",
-  cntP:" plushie",cntF:" flower",full:" 🎉 set lengkap",
+  syncBtn:"<i class='i i-sync'></i> Sinkron",stockBtn:"<i class='i i-box'></i> Stok",autoOn:"<i class='i i-timer'></i> Auto: on",autoOff:"<i class='i i-timer'></i> Auto: off",
+  tabs:{P:"Plushie",F:"Flower",R:"Priority",T:"Travel",S:"Setelan"},all:"Semua",search:"Cari item / negara...",
+  haveBtn:"<i class='i i-check'></i> Sudah punya",markBtn:"Tandai punya",empty:"Tidak ada hasil.",
+  cntP:" plushie",cntF:" flower",full:" · set lengkap",
   clk:"Jam: WIB (GMT+7)",prov:"Provider Stock (YATA / Prometheus)",fly:"Status Penerbangan",
   trvNote:"Estimasi keberangkatan menargetkan tiba saat stok sudah terisi & minimal masih tersisa ~50% (berdasarkan catatan restock, setengah stok, dan habis dari YATA & Prometheus).",
   lblKey:"Kunci API Torn (disimpan hanya di peramban ini)",
@@ -216,38 +264,38 @@ const TR={
   lblProvMode:"Penyedia Stok (khusus YATA & Prometheus)",lblProxy:"Proksi Localhost (/api/proxy)",
   lblWorker:"URL Cloudflare Worker (Backend 24/7 + Proksi, opsional)",
   lblYata:"URL Stok YATA",lblProm:"URL Penyedia Stok Prometheus (pakai {KEY} jika butuh kunci API)",
-  lblSrcFold:"🔌 Sumber Stok, Worker & URL",lblCustomUrls:"Ubah URL Worker / YATA / Prometheus sendiri",lblTick:"Tick Kota (mnt)",lblBuf:"Jeda Min (mnt)",lblMaxBuf:"Maks Telat (mnt)",
+  lblSrcFold:"<i class='i i-plug'></i> Sumber Stok, Worker & URL",lblCustomUrls:"Ubah URL Worker / YATA / Prometheus sendiri",lblTick:"Tick Kota (mnt)",lblBuf:"Jeda Min (mnt)",lblMaxBuf:"Maks Telat (mnt)",
   autoNote:"Mode Otomatis mengambil stok setiap 45–60 detik serta menyinkronkan inventaris tiap 10 menit atau saat mendarat kembali di Torn.",
   lblUnchk:"Sinkron juga menghapus centang jika jumlahnya 0",
   lblShowTrv:"Tampilkan tab Travel",
-  lblMins:"✈️ Waktu Terbang Standard (Menit)",
-  lblProf:"📊 Siklus Restock per Item (Menit)",
+  lblMins:"<i class='i i-plane'></i> Waktu Terbang Standard (Menit)",
+  lblProf:"<i class='i i-bars'></i> Siklus Restock per Item (Menit)",
   lblProfNote:"Kiri: lama stok kosong sebelum restock. Kanan: lama stok habis terjual setelah restock.",
-  lblLogTitle:"📝 Catatan Restock (.txt)",
-  dlLog:"📥 Unduh Log (.txt)",ldLog:"📂 Muat Log (.txt)",clrLog:"🗑️ Reset Log",
+  lblLogTitle:"<i class='i i-note'></i> Catatan Restock (.txt)",
+  dlLog:"<i class='i i-down'></i> Unduh Log (.txt)",ldLog:"<i class='i i-folder'></i> Muat Log (.txt)",clrLog:"<i class='i i-trash'></i> Reset Log",
   defs:"Kembalikan setelan awal",clr:"Hapus riwayat siklus",rst:"Hapus semua centang",
-  flyTo:"✈️ Terbang ke ",flyingTo:"✈️ Sedang ke ",returnTorn:"✈️ Kembali ke Torn",landedAt:"📍 Sedang di ",bitsShop:"🏪 Buka Bits 'n' Bobs",
+  flyTo:"<i class='i i-plane'></i> Terbang ke ",flyingTo:"<i class='i i-plane'></i> Sedang ke ",returnTorn:"<i class='i i-plane'></i> Kembali ke Torn",landedAt:"<i class='i i-pin'></i> Sedang di ",bitsShop:"<i class='i i-store'></i> Buka Bits 'n' Bobs",
   avgRestock:"Siklus restock",avgWait:"Jeda stok kosong (P25)",avgSell:"Waktu habis",lastRestock:"Restock terakhir",nextRestock:"Perkiraan restock berikutnya",
   depart:"berangkat",arrive:"tiba",oneWay:"sekali jalan",nowArr:"tiba jika terbang skrg",
-  stockAvail:"Stok ",stockOut:"Habis (0)",haveQty:"Punya ×",noData:"Belum ada data (klik Ambil Stok)",
+  stockAvail:"Stok ",stockOut:"Habis (0)",haveQty:"Punya ×",noData:"Belum ada data (klik Stok)",
   noFlight:"Di Torn City (tidak sedang terbang)",flyingStat:"Sedang terbang ke ",
   bitsInfo:"Restock toko kota tiap tick ",
-  advNow:(arr,rem)=>`🟢 Terbang sekarang! Tiba ${arr} WIB (estimasi stok masih ada ~${rem} mnt, ≥50% aman)`,
-  advWarn:(q,arr)=>`⚠️ Stok ada (${q}), tapi berisiko turun di bawah 50% sebelum tiba (${arr} WIB)`,
-  advReady:(q)=>`🟢 Stok tersedia (${q}) · siap terbang`,
-  advEmpty:(arr)=>`⚠️ Jika terbang sekarang, mendarat saat jeda stok kosong (${arr} WIB)`,
-  calMsg:(cn,m)=>`⏱️ Kalibrasi waktu terbang ${cn}: ${m} mnt (Standard)`,
+  advNow:(arr,rem)=>`<i class='sdot'></i> Terbang sekarang! Tiba ${arr} WIB (estimasi stok masih ada ~${rem} mnt, ≥50% aman)`,
+  advWarn:(q,arr)=>`<i class='i i-warn'></i> Stok ada (${q}), tapi berisiko turun di bawah 50% sebelum tiba (${arr} WIB)`,
+  advReady:(q)=>`<i class='sdot'></i> Stok tersedia (${q}) · siap terbang`,
+  advEmpty:(arr)=>`<i class='i i-warn'></i> Jika terbang sekarang, mendarat saat jeda stok kosong (${arr} WIB)`,
+  calMsg:(cn,m)=>`<i class='i i-timer'></i> Kalibrasi waktu terbang ${cn}: ${m} mnt (Standard)`,
   footer:'Data stok didukung oleh <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Sinkronisasi status &amp; inventaris via <b>Torn City API</b> · <b>v1.8.0</b>',
   confirmAgain:"Klik lagi untuk konfirmasi",
   needKey:"Isi kunci API terlebih dahulu di tab Setelan.",syncing:"Menyinkronkan inventaris & status terbang…",
   noProvUrl:"URL YATA/Prometheus belum diisi di Setelan.",
-  logEmpty:"Belum ada catatan restock.",deckTitle:"🃏 Deck Sudah Punya",deckToggle:(o)=>o?"Tutup Deck ▲":"Buka Deck ▼"
+  logEmpty:"Belum ada catatan restock.",deckTitle:"<i class='i i-cards'></i> Deck Sudah Punya",deckToggle:(o)=>o?"Tutup Deck ▲":"Buka Deck ▼"
  },
  en:{
-  syncBtn:"🔄 Sync Inventory",stockBtn:"📦 Fetch Stock",autoOn:"⏱ Auto: ON (45–60s)",autoOff:"⏱ Auto: OFF",
-  tabs:{P:"Plushie",F:"Flower",R:"Priority",T:"Travel",S:"Settings"},all:"All",search:"🔍 Search item / country...",
-  haveBtn:"✔ Owned",markBtn:"Mark owned",empty:"No results.",
-  cntP:" plushies",cntF:" flowers",full:" 🎉 full set",
+  syncBtn:"<i class='i i-sync'></i> Sync",stockBtn:"<i class='i i-box'></i> Stock",autoOn:"<i class='i i-timer'></i> Auto: on",autoOff:"<i class='i i-timer'></i> Auto: off",
+  tabs:{P:"Plushie",F:"Flower",R:"Priority",T:"Travel",S:"Settings"},all:"All",search:"Search item / country...",
+  haveBtn:"<i class='i i-check'></i> Owned",markBtn:"Mark owned",empty:"No results.",
+  cntP:" plushies",cntF:" flowers",full:" · full set",
   clk:"Time: WIB (GMT+7)",prov:"Stock Providers (YATA / Prometheus)",fly:"Flight Status",
   trvNote:"Departure estimates target arriving after restock while at least ~50% stock remains (using restock, half-stock, and sell-out records from YATA & Prometheus).",
   lblKey:"Torn API key (stored only in this browser)",
@@ -255,32 +303,32 @@ const TR={
   lblProvMode:"Stock Provider (YATA & Prometheus only)",lblProxy:"Localhost Proxy (/api/proxy)",
   lblWorker:"Cloudflare Worker URL (24/7 Backend + Proxy, optional)",
   lblYata:"YATA Stock URL",lblProm:"Prometheus Provider URL (use {KEY} if API key needed)",
-  lblSrcFold:"🔌 Stock Providers, Worker & URLs",lblCustomUrls:"Use custom Worker / YATA / Prometheus URLs",lblTick:"City Tick (m)",lblBuf:"Min Delay (m)",lblMaxBuf:"Max Delay (m)",
+  lblSrcFold:"<i class='i i-plug'></i> Stock Providers, Worker & URLs",lblCustomUrls:"Use custom Worker / YATA / Prometheus URLs",lblTick:"City Tick (m)",lblBuf:"Min Delay (m)",lblMaxBuf:"Max Delay (m)",
   autoNote:"Auto mode polls stock every 45–60s and syncs inventory every 10 min or upon returning to Torn.",
   lblUnchk:"Sync also unchecks items when quantity is 0",
   lblShowTrv:"Show Travel tab",
-  lblMins:"✈️ Standard Flight Times (Minutes)",
-  lblProf:"📊 Restock Cycle per Item (Minutes)",
+  lblMins:"<i class='i i-plane'></i> Standard Flight Times (Minutes)",
+  lblProf:"<i class='i i-bars'></i> Restock Cycle per Item (Minutes)",
   lblProfNote:"Left: empty duration before restock. Right: sell-out duration after restock.",
-  lblLogTitle:"📝 Restock Log (.txt)",
-  dlLog:"📥 Download Log (.txt)",ldLog:"📂 Load Log (.txt)",clrLog:"🗑️ Reset Log",
+  lblLogTitle:"<i class='i i-note'></i> Restock Log (.txt)",
+  dlLog:"<i class='i i-down'></i> Download Log (.txt)",ldLog:"<i class='i i-folder'></i> Load Log (.txt)",clrLog:"<i class='i i-trash'></i> Reset Log",
   defs:"Reset default settings",clr:"Clear cycle history",rst:"Clear all checkmarks",
-  flyTo:"✈️ Fly to ",flyingTo:"✈️ Flying to ",returnTorn:"✈️ Returning to Torn",landedAt:"📍 Currently in ",bitsShop:"🏪 Open Bits 'n' Bobs",
+  flyTo:"<i class='i i-plane'></i> Fly to ",flyingTo:"<i class='i i-plane'></i> Flying to ",returnTorn:"<i class='i i-plane'></i> Returning to Torn",landedAt:"<i class='i i-pin'></i> Currently in ",bitsShop:"<i class='i i-store'></i> Open Bits 'n' Bobs",
   avgRestock:"Avg restock cycle",avgWait:"Empty wait (P25)",avgSell:"Avg sell-out time",lastRestock:"Last restock",nextRestock:"Next restock might happen",
   depart:"depart",arrive:"arrive",oneWay:"one way",nowArr:"arrive if flying now",
-  stockAvail:"Stock ",stockOut:"Sold out (0)",haveQty:"Owned ×",noData:"No data yet (click Fetch Stock)",
+  stockAvail:"Stock ",stockOut:"Sold out (0)",haveQty:"Owned ×",noData:"No data yet (click Stock)",
   noFlight:"In Torn City (not flying)",flyingStat:"Flying to ",
   bitsInfo:"City shop restocks every ",
-  advNow:(arr,rem)=>`🟢 Fly now! Arrives ${arr} WIB (est. ~${rem} min left, ≥50% safe)`,
-  advWarn:(q,arr)=>`⚠️ In stock (${q}), but may drop below 50% before arrival (${arr} WIB)`,
-  advReady:(q)=>`🟢 In stock (${q}) · ready to fly`,
-  advEmpty:(arr)=>`⚠️ Flying now lands during empty wait (${arr} WIB)`,
-  calMsg:(cn,m)=>`⏱️ Calibrated ${cn} flight time: ${m} min (Standard)`,
+  advNow:(arr,rem)=>`<i class='sdot'></i> Fly now! Arrives ${arr} WIB (est. ~${rem} min left, ≥50% safe)`,
+  advWarn:(q,arr)=>`<i class='i i-warn'></i> In stock (${q}), but may drop below 50% before arrival (${arr} WIB)`,
+  advReady:(q)=>`<i class='sdot'></i> In stock (${q}) · ready to fly`,
+  advEmpty:(arr)=>`<i class='i i-warn'></i> Flying now lands during empty wait (${arr} WIB)`,
+  calMsg:(cn,m)=>`<i class='i i-timer'></i> Calibrated ${cn} flight time: ${m} min (Standard)`,
   footer:'Stock data powered by <a href="https://yata.yt" target="_blank" rel="noopener">YATA</a> &amp; <b>Prometheus</b> · Inventory &amp; flight status via <b>Torn City API</b> · <b>v1.8.0</b>',
   confirmAgain:"Click again to confirm",
   needKey:"Please enter your Torn API key in Settings first.",syncing:"Syncing inventory & flight status…",
   noProvUrl:"No YATA/Prometheus URL configured in Settings.",
-  logEmpty:"No restock logs recorded yet.",deckTitle:"🃏 Owned Card Deck",deckToggle:(o)=>o?"Close Deck ▲":"Open Deck ▼"
+  logEmpty:"No restock logs recorded yet.",deckTitle:"<i class='i i-cards'></i> Owned Card Deck",deckToggle:(o)=>o?"Close Deck ▲":"Open Deck ▼"
  }
 };
 const t=k=>TR[S.cfg.lang==="en"?"en":"id"][k];
@@ -288,7 +336,7 @@ const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const L=s=>String(s||"").toLowerCase(),mins=c=>S.cfg.mins[c]||C[c][2];
 let last="";
 const setMin=v=>{$("msg").hidden=v;$("mt").textContent=v?last.split("\n")[0]:"Info";$("mm").textContent=v?"+":"–"};
-const say=(tx,e)=>{last=tx;$("msg").textContent=tx;$("mbox").className="mbox"+(e?" err":"");$("mbox").hidden=false;setMin(false)};
+const say=(tx,e)=>{tx=String(tx).replace(/<[^>]*>/g,"").trim();last=tx;$("msg").textContent=tx;$("mbox").className="mbox"+(e?" err":"");$("mbox").hidden=false;setMin(false)};
 const wib=d=>new Date(d).toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",hour12:false}).replace(".",":");
 const wibFull=d=>new Date(d).toLocaleString("sv-SE",{timeZone:"Asia/Jakarta"}).replace(" "," ");
 const dur=m=>Math.floor(m/60)+(S.cfg.lang==="en"?"h ":"j ")+Math.round(m%60)+"m";
@@ -300,23 +348,23 @@ function applyChrome(){
  const en=S.cfg.lang==="en";
  document.documentElement.lang=en?"en":"id";
  document.body.className=S.cfg.view==="mobile"?"mobile":"desktop";
- $("langBtn").textContent=en?"🇬🇧 EN":"🇮🇩 ID";
- $("viewBtn").textContent=S.cfg.view==="mobile"?(en?"📱 Mobile":"📱 HP"):"🖥️ Desktop";
- $("sy").textContent=t("syncBtn");$("sk").textContent=t("stockBtn");
- $("au").textContent=S.cfg.auto?t("autoOn"):t("autoOff");
+ $("langBtn").textContent=en?"EN":"ID";
+ $("viewBtn").innerHTML=S.cfg.view==="mobile"?(en?"<i class='i i-phone'></i> Mobile":"<i class='i i-phone'></i> HP"):"<i class='i i-monitor'></i> Desktop";
+ $("sy").innerHTML=t("syncBtn");$("sk").innerHTML=t("stockBtn");
+ $("au").innerHTML=S.cfg.auto?t("autoOn"):t("autoOff");
  $("q").placeholder=t("search");
  $("lblClk").textContent=t("clk");$("lblProv").textContent=t("prov");$("lblFly").textContent=t("fly");
  $("trvNote").textContent=t("trvNote");
  $("lblKey").textContent=t("lblKey");$("lblUrls").textContent=t("lblUrls");
  $("lblProvMode").textContent=t("lblProvMode");$("lblProxy").textContent=t("lblProxy");
  $("lblWorker").textContent=t("lblWorker");$("lblYata").textContent=t("lblYata");$("lblProm").textContent=t("lblProm");
- $("lblSrcFold").textContent=t("lblSrcFold");$("lblCustomUrls").textContent=t("lblCustomUrls");$("lblTick").textContent=t("lblTick");$("lblBuf").textContent=t("lblBuf");$("lblMaxBuf").textContent=t("lblMaxBuf");
+ $("lblSrcFold").innerHTML=t("lblSrcFold");$("lblCustomUrls").textContent=t("lblCustomUrls");$("lblTick").textContent=t("lblTick");$("lblBuf").textContent=t("lblBuf");$("lblMaxBuf").textContent=t("lblMaxBuf");
  $("autoNote").textContent=t("autoNote");$("lblUnchk").textContent=t("lblUnchk");$("lblShowTrv").textContent=t("lblShowTrv");
- $("lblMins").textContent=t("lblMins");$("lblProf").textContent=t("lblProf");$("lblProfNote").textContent=t("lblProfNote");
- $("lblLogTitle").textContent=t("lblLogTitle");
- $("dlLog").textContent=t("dlLog");$("ldLog").textContent=t("ldLog");$("clrLog").textContent=t("clrLog");
+ $("lblMins").innerHTML=t("lblMins");$("lblProf").innerHTML=t("lblProf");$("lblProfNote").textContent=t("lblProfNote");
+ $("lblLogTitle").innerHTML=t("lblLogTitle");
+ $("dlLog").innerHTML=t("dlLog");$("ldLog").innerHTML=t("ldLog");$("clrLog").innerHTML=t("clrLog");
  $("defs").textContent=t("defs");$("clr").textContent=t("clr");$("rst").textContent=t("rst");
- $("ftr").innerHTML='<div class="sys" id="sys"></div>'+t("footer");sysbar();
+ $("ftr").innerHTML=t("footer");sysbar();
  renderLogs();
 }
 
@@ -324,11 +372,11 @@ const tabItems=k=>k==="R"?PRI:I.filter(i=>i[0]===k);
 const lastSub={};
 function tabs(){
  const n=t("tabs"),groups=[
-  ["🧸",L2("Koleksi","Collection"),[["P","🧸",n.P],["F","🌸",n.F],["X","💊","Xanax"]]],
-  ["🎯",n.R,[["R","🎯",n.R]]],
-  ...(S.cfg.showTrv?[["✈️",n.T,[["T","✈️",n.T]]]]:[]),
-  ["💰","Profit",[["M","💰","Profit"]]],
-  ["☰",L2("Lainnya","More"),[...(S.cfg.showWar?[["W","⚔️","War β"]]:[]),["S","⚙️",n.S]]]];
+  ["<i class='i i-bear'></i>",L2("Koleksi","Collection"),[["P","<i class='i i-bear'></i>",n.P],["F","<i class='i i-flower'></i>",n.F],["X","<i class='i i-pill'></i>","Xanax"]]],
+  ["<i class='i i-target'></i>",n.R,[["R","<i class='i i-target'></i>",n.R]]],
+  ...(S.cfg.showTrv?[["<i class='i i-plane'></i>",n.T,[["T","<i class='i i-plane'></i>",n.T]]]]:[]),
+  ["<i class='i i-coin'></i>","Profit",[["M","<i class='i i-coin'></i>","Profit"]]],
+  ["<i class='i i-menu'></i>",L2("Lainnya","More"),[...(S.cfg.showWar?[["W","<i class='i i-swords'></i>","War β"]]:[]),["S","<i class='i i-gear'></i>",n.S]]]];
  const cur=groups.findIndex(g=>g[2].some(x=>x[0]===tab)),subs=cur<0?[]:groups[cur][2];
  if(cur>=0)lastSub[groups[cur][1]]=tab;
  $("tabs").hidden=subs.length<2;
@@ -480,13 +528,13 @@ function travelBtn(c){
  return`<a class="go" href="${TRAVEL_URL}" target="_blank" rel="noopener">${t("flyTo")}${C[c][0]}</a>`;
 }
 
-function bitsFly(){
+function bitsFly(extra=""){
  const now=Date.now(),tk=S.cfg.tick*6e4,nextR=Math.ceil(now/tk)*tk;
- return`<div class="rstat"><div>⏱ ${t("bitsInfo")}<b>${S.cfg.tick}m</b></div><div><b>${t("nextRestock")}:</b> ${wib(nextR)} WIB <b class="cd" data-d="${nextR}"></b></div></div><a class="go" href="https://www.torn.com/shops.php?step=bitsnbobs" target="_blank" rel="noopener">${t("bitsShop")}</a>`;
+ return`<div class="rstat"><div><span>${t("bitsInfo")}</span><b>${S.cfg.tick}m</b></div><div><span>${t("nextRestock")}</span><b>${wib(nextR)} WIB <span class="cd" data-d="${nextR}"></span></b></div></div><div class="act"><a class="go" href="https://www.torn.com/shops.php?step=bitsnbobs" target="_blank" rel="noopener">${t("bitsShop")}</a>${extra}</div>`;
 }
 
-function fly(c,n){
- if(c==="city")return bitsFly();
+function fly(c,n,extra=""){
+ if(c==="city")return bitsFly(extra);
  const x=nextDep(c,n);
  const adv=x.live?`<div class="adv ${x.live.warn?"warn":""}">${x.live.msg}</div>`:"";
  const mLbl=S.cfg.lang==="en"?" min":" mnt";
@@ -495,12 +543,11 @@ function fly(c,n){
  const asTxt=x.avgSellMs?Math.round(x.avgSellMs/6e4)+mLbl:"-";
  const lrTxt=x.lastR?`${wib(x.lastR)} WIB · ${ageTxt(x.lastR)}`:"-";
  const g=x.rng,cl=(S.cfg.lang==="en"?["high","medium","low"]:["tinggi","sedang","rendah"])[g.conf];
- const rtxt=`<div><b>${S.cfg.lang==="en"?"Target restock":"Target restock"}:</b> ±${wib(g.t)} (${wib(g.lo)}–${wib(g.hi)}) · ${S.cfg.lang==="en"?"confidence":"keyakinan"} <b style="color:var(--${g.conf<2?"ok":"wr"})">${cl}</b></div>`;
- const ch=x.chance,chtxt=ch?`<div>${S.cfg.lang==="en"?`Stock still there at restock +${ch.m} min`:`Peluang stok masih ada di restock +${ch.m} mnt`}: <b style="color:var(--${ch.pc>=70?"ok":"wr"})">${ch.pc}%</b> (${ch.n} ${S.cfg.lang==="en"?"restocks":"restock"})</div>`:"";
- const rstat=`<div class="rstat">${rtxt}${chtxt}<div><b>${t("avgRestock")}:</b> ${arTxt} · <b>${t("avgWait")}:</b> ${awTxt}</div><div><b>${t("avgSell")}:</b> ${asTxt} · <b>${t("lastRestock")}:</b> ${lrTxt}</div><div><b>${t("nextRestock")}:</b> ${wib(x.nextR)} WIB <b class="cd" data-d="${x.nextR}"></b></div></div>`;
+ const en=S.cfg.lang==="en",ch=x.chance,cell=(l,v,w)=>`<div${w?' class="w"':""}><span>${l}</span><b>${v}</b></div>`;
+ const rstat=`<div class="rstat">${cell("Target restock",`±${wib(g.t)} <small>(${wib(g.lo)}–${wib(g.hi)})</small>`)}${cell(en?"Confidence":"Keyakinan",`<em style="color:var(--${g.conf<2?"ok":"wr"})">${cl}</em>`)}${ch?cell(en?`Stock left at restock +${ch.m} min`:`Peluang stok ada di restock +${ch.m} mnt`,`<em style="color:var(--${ch.pc>=70?"ok":"wr"})">${ch.pc}%</em> <small>(${ch.n} restock)</small>`,1):""}${cell(t("avgRestock"),arTxt)}${cell(t("avgWait"),awTxt)}${cell(t("avgSell"),asTxt)}${cell(t("lastRestock"),lrTxt)}${cell(t("nextRestock"),`${wib(x.nextR)} WIB <span class="cd" data-d="${x.nextR}"></span>`,1)}</div>`;
  const depCd=x.depNow?`<b class="cd-now">${S.cfg.lang==="en"?"· now!":"· sekarang!"}</b>`:`<b class="cd" data-d="${x.d}"></b>`;
- const nt=(x.locked?`<div class="adv wait">🔒 ${S.cfg.lang==="en"?"Schedule locked":"Jadwal dikunci"}</div>`:"")+(x.note?`<div class="adv warn">ℹ️ ${x.note}</div>`:"");
- return`${adv}${nt}<div class="row">✈️ ${dur(x.f)} · ${t("depart")} <b>${wib(x.d)}</b> WIB ${depCd} (${t("arrive")} ${wib(x.a)})</div>${rstat}${travelBtn(c)}`;
+ const nt=(x.locked?`<div class="adv wait"><i class='i i-lock'></i> ${S.cfg.lang==="en"?"Schedule locked":"Jadwal dikunci"}</div>`:"")+(x.note?`<div class="adv warn"><i class='i i-info'></i> ${x.note}</div>`:"");
+ return`${adv}${nt}<div class="row"><i class='i i-plane'></i> ${dur(x.f)} · ${t("depart")} <b>${wib(x.d)}</b> WIB ${depCd} (${t("arrive")} ${wib(x.a)})</div>${rstat}<div class="act">${travelBtn(c)}${extra}</div>`;
 }
 
 let lastCdRefresh=0;
@@ -528,13 +575,13 @@ function badges(n){
 }
 
 function iconHtml(i){
- return`<div class="emo"><img class="ico" src="https://www.torn.com/images/items/${i[4]}/large.png" alt="${esc(i[1])}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'"><span class="fb" style="display:none">${i[2]}</span></div>`;
+ return`<div class="emo"><img class="ico" src="https://www.torn.com/images/items/${i[4]}/large.png" alt="${esc(i[1])}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'"><span class="fb" style="display:none"><i class='i i-box'></i></span></div>`;
 }
 
 function xan(){
  const val=c=>S.stk["xanax@"+c]||{};
  const cs=["can","jap","sou","uni"].sort((a,b)=>(val(b).q>0)-(val(a).q>0)||(val(a).c||1e12)-(val(b).c||1e12));
- $("xg").innerHTML=cs.map(c=>`<div class="card">${iconHtml([0,"Xanax","💊",c,206])}<div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">${badges("Xanax@"+c)||t("noData")}</div>${fly(c,"Xanax@"+c)}</div>`).join("");
+ $("xg").innerHTML=cs.map(c=>`<div class="card">${iconHtml([0,"Xanax","<i class='i i-pill'></i>",c,206])}<div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">${badges("Xanax@"+c)||t("noData")}</div>${fly(c,"Xanax@"+c)}</div>`).join("");
  tickCd(false);
 }
 const PF={rows:[],t:0,busy:false,msg:""},PFK="torn-profit-v1";
@@ -592,17 +639,17 @@ async function loadProfit(force){
 function when(r){
  const now=Date.now(),f=mins(r.c)*parseFloat(S.cfg.mode)*6e4,h=(S.abroad||{})[r.id+"@"+r.c]||{r:[],v:0},cap=capv();
  const left=h.v?r.q-h.v*((now+f-r.u)/6e4):null;
- if(r.q>=cap&&left!==null&&left>=cap)return["",L2("🟢 Terbang sekarang, perkiraan stok saat tiba masih ±","🟢 Fly now, est. stock on arrival ±")+Math.round(left).toLocaleString()];
+ if(r.q>=cap&&left!==null&&left>=cap)return["",L2("<i class='sdot'></i> Terbang sekarang, perkiraan stok saat tiba masih ±","<i class='sdot'></i> Fly now, est. stock on arrival ±")+Math.round(left).toLocaleString()];
  const a=h.r,d=a.slice(1).map((x,i)=>x-a[i]);
  if(d.length>=1){
   const cy=median(d),last=a[a.length-1];
   const nx=last+Math.max(1,Math.ceil((now+f-5*6e4-last)/cy))*cy,dep=Math.max(now,nx+5*6e4-f);
-  return["wait",L2("🕒 Berangkat ","🕒 Depart ")+wib(dep)+" WIB, "+L2("tiba ","arrive ")+wib(dep+f)+L2(d.length>=3?" (perkiraan kasar)":" (data sedikit, sangat kasar)",d.length>=3?" (rough estimate)":" (little data, very rough)")];
+  return["wait",L2("<i class='i i-clock'></i> Berangkat ","<i class='i i-clock'></i> Depart ")+wib(dep)+" WIB, "+L2("tiba ","arrive ")+wib(dep+f)+L2(d.length>=3?" (perkiraan kasar)":" (data sedikit, sangat kasar)",d.length>=3?" (rough estimate)":" (little data, very rough)")];
  }
- return["warn",L2("⚠️ Restock tercatat ","⚠️ Restocks recorded ")+a.length+L2(" dari 2, "," of 2, ")+(r.q>=cap?L2("stok ada sekarang","in stock now"):L2("stok kurang","low stock"))];
+ return["warn",L2("<i class='i i-warn'></i> Restock tercatat ","<i class='i i-warn'></i> Restocks recorded ")+a.length+L2(" dari 2, "," of 2, ")+(r.q>=cap?L2("stok ada sekarang","in stock now"):L2("stok kurang","low stock"))];
 }
 function prf(){
- $("lblCap").textContent=L2("Kapasitas bawaan","Carry capacity");$("lblFee").textContent=L2("Pajak market","Market fee");$("lblSort").textContent=L2("Urutkan","Sort by");$("pr").textContent=L2("🔄 Perbarui harga","🔄 Refresh prices");
+ $("lblCap").textContent=L2("Kapasitas bawaan","Carry capacity");$("lblFee").textContent=L2("Pajak market","Market fee");$("lblSort").textContent=L2("Urutkan","Sort by");$("pr").innerHTML=L2("<i class='i i-sync'></i> Perbarui harga","<i class='i i-sync'></i> Refresh prices");
  $("pmsg").textContent=PF.msg;
  const meas=S.cfg.sortm==="m",eff=({x,av})=>meas&&av&&av.hrs>=24?x.h*av.pct:x.h;
  const rows=(PF.all||[]).map(r=>({r,x:rate(r,r.low||r.avg),av:avail(r)})).filter(o=>o.x.p>0);
@@ -610,7 +657,7 @@ function prf(){
  $("pg").innerHTML=rows.slice(0,15).map(({r,x,av},n)=>{
   const w=when(r),out=r.q<=0;
   const at=av?(av.hrs>=24?L2("Ketersediaan ","Availability ")+Math.round(av.pct*100)+"% · "+L2("data ","data ")+Math.round(av.hrs)+L2(" jam"," h"):L2("Ketersediaan belum cukup data","Availability: not enough data")+" ("+Math.round(av.hrs)+L2(" jam)"," h)")):"";
-  return`<div class="card${out?" sold":""}"><div class="nm">${n+1}. ${hx(r.name)}${out?" · "+L2("STOK HABIS","SOLD OUT"):""}</div><div class="row">${C[r.c][1]} ${C[r.c][0]} · ✈️ ${dur(2*mins(r.c)*parseFloat(S.cfg.mode))} ${L2("pulang-pergi","round trip")}</div>
+  return`<div class="card${out?" sold":""}"><div class="nm">${n+1}. ${hx(r.name)}${out?" · "+L2("STOK HABIS","SOLD OUT"):""}</div><div class="row">${C[r.c][1]} ${C[r.c][0]} · <i class='i i-plane'></i> ${dur(2*mins(r.c)*parseFloat(S.cfg.mode))} ${L2("pulang-pergi","round trip")}</div>
   <div class="rstat"><div><b>${money(x.h)} / ${L2("jam","hour")}</b> · total ${money(x.p)}</div><div>${L2("Beli","Buy")} ${money(r.cost)} → ${r.low?L2("terendah ","lowest ")+money(r.low)+" (×"+r.amt+")":L2("rata-rata ","average ")+money(r.avg)}</div><div>${L2("Modal","Capital")} ${money(r.cost*capv())} · ${L2("stok","stock")} ${r.q.toLocaleString()} (${ageTxt(r.u)})</div>${at?`<div>${at}</div>`:""}</div>
   <div class="adv ${w[0]}">${w[1]}</div>${travelBtn(r.c)}</div>`}).join("")||`<p class="note">${t("empty")}</p>`;
  tickCd(false);
@@ -618,7 +665,7 @@ function prf(){
 
 // grafik restock tab Priority: stok (y) terhadap jam WIB (x), dari riwayat yang sudah tercatat
 function chartHtml(n){
- if(!(S.cfg.chart||{})[n])return`<button class="cbtn" data-ch="${n}">📈 ${L2("Grafik restock","Restock chart")}</button>`;
+ if(!(S.cfg.chart||{})[n])return`<button class="cbtn" data-ch="${n}"><i class='i i-chart'></i> ${L2("Grafik restock","Restock chart")}</button>`;
  const k=L(n),now=Date.now(),H=[12,24,72].includes(S.cfg.chartH)?S.cfg.chartH:24,from=now-H*36e5;
  const seen=new Set(),ev=[...(S.hist[k]||[])].sort((a,b)=>a.restockAt-b.restockAt||a.zeroAt-b.zeroAt).filter(h=>h.restockAt&&!seen.has(h.restockAt)&&seen.add(h.restockAt));
  const tr=S.track[k],st=S.stk[k];
@@ -648,7 +695,7 @@ function chartHtml(n){
   g+=`<line x1="${px}" x2="${px}" y1="${ty+13}" y2="${Y(o.e.peak)}" stroke="var(--ac)" opacity=".35" stroke-dasharray="2 3"/><text x="${cx}" y="${ty}" text-anchor="middle" font-weight="700">${o.e.peak.toLocaleString("id-ID")}</text><text x="${cx}" y="${ty+10}" text-anchor="middle" opacity=".7">${wib(o.e.restockAt)}</text>`;
  }
  const last=ev.slice(-5).reverse().map(e=>`<div>${day(e.restockAt)} <b>${wib(e.restockAt)}</b> · ${L2("puncak","peak")} <b>${e.peak.toLocaleString("id-ID")}</b> · ${e.zeroAt?L2("habis ","sold out ")+wib(e.zeroAt)+" ("+((e.zeroAt-e.restockAt)/6e4).toFixed(1)+L2(" mnt)"," min)"):st&&st.q>0?L2("belum habis","still in stock"):L2("jam habis tidak tercatat","sell-out not recorded")}</div>`).join("");
- return`<button class="cbtn on" data-ch="${n}">📈 ${L2("Tutup grafik","Hide chart")}</button><div class="cbox"><div class="crng">${[12,24,72].map(h=>`<button class="cbtn ${h===H?"on":""}" data-rng="${h}">${h===72?L2("3 hari","3 days"):h+L2(" jam"," h")}</button>`).join("")}</div>${vis.length?`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${n} restock">${g}</svg>`:`<p class="note">${L2("Belum ada restock di rentang ini.","No restock in this range.")}</p>`}<div class="clist">${last||L2("Belum ada catatan restock.","No restock logs yet.")}</div></div>`;
+ return`<button class="cbtn on" data-ch="${n}"><i class='i i-chart'></i> ${L2("Tutup grafik","Hide chart")}</button><div class="cbox"><div class="crng">${[12,24,72].map(h=>`<button class="cbtn ${h===H?"on":""}" data-rng="${h}">${h===72?L2("3 hari","3 days"):h+L2(" jam"," h")}</button>`).join("")}</div>${vis.length?`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${n} restock">${g}</svg>`:`<p class="note">${L2("Belum ada restock di rentang ini.","No restock in this range.")}</p>`}<div class="clist">${last||L2("Belum ada catatan restock.","No restock logs yet.")}</div></div>`;
 }
 
 function list(){
@@ -657,15 +704,15 @@ function list(){
  const q=$("q").value.toLowerCase(),all=tabItems(tab),allLbl=t("all");
  const v=all.filter(i=>(filt===allLbl||C[i[3]][0]===filt)&&(i[1]+C[i[3]][0]).toLowerCase().includes(q));
  const cardHtml=i=>`<div class="card ${S.chk[i[1]]?"done":""}">${iconHtml(i)}<div class="nm">${i[1]}</div>
- <div class="row">${C[i[3]][1]} <span class="tag">${C[i[3]][0]}</span>${i[3]==="city"?" <span class=\"tag\">🏪 Bits 'n' Bobs</span>":""}</div><div class="row">${badges(i[1])}</div>${fly(i[3],i[1])}
- ${tab==="R"?chartHtml(i[1]):`<button class="btn" data-n="${i[1]}">${S.chk[i[1]]?t("haveBtn"):t("markBtn")}</button>`}</div>`;
+ <div class="row">${C[i[3]][1]} <span class="tag">${C[i[3]][0]}</span>${i[3]==="city"?" <span class=\"tag\"><i class='i i-store'></i> Bits 'n' Bobs</span>":""}</div><div class="row">${badges(i[1])}</div>${fly(i[3],i[1],tab==="R"?"":`<button class="btn" data-n="${i[1]}">${S.chk[i[1]]?t("haveBtn"):t("markBtn")}</button>`)}
+ ${tab==="R"?chartHtml(i[1]):""}</div>`;
  const unowned=tab==="R"?v:v.filter(i=>!S.chk[i[1]]),owned=tab==="R"?[]:v.filter(i=>S.chk[i[1]]);
  let htmlOut=unowned.map(cardHtml).join("");
  if(owned.length){
   const chipsHtml=owned.map(i=>`<span class="deck-chip"><img class="ico-sm" src="https://www.torn.com/images/items/${i[4]}/small.png" alt="" onerror="this.style.display='none'">${i[1].replace(" Plushie","")}${S.qty[i[1]]!=null?" ×"+S.qty[i[1]]:""}</span>`).join("");
   const have=i=>(S.inv||{})[i[1]]||0,sets=Math.min(...all.map(have));
   const miss=all.filter(i=>have(i)<=sets).map(i=>i[1].replace(" Plushie",""));
-  const setTxt=S.inv?`<div style="margin-top:8px;font-size:13.5px">📦 ${L2("Set terkumpul","Complete sets")}: <b>${sets}</b><div style="color:var(--mut);font-size:12px">${L2("Untuk set ke-","For set #")}${sets+1} ${L2("kurang 1","need 1 more")}: ${miss.join(", ")}</div></div>`:`<div style="margin-top:8px;font-size:12px;color:var(--mut)">${L2("Sinkron inventory untuk menghitung jumlah set.","Sync inventory to count sets.")}</div>`;
+  const setTxt=S.inv?`<div style="margin-top:8px;font-size:13.5px"><i class='i i-box'></i> ${L2("Set terkumpul","Complete sets")}: <b>${sets}</b><div style="color:var(--mut);font-size:12px">${L2("Untuk set ke-","For set #")}${sets+1} ${L2("kurang 1","need 1 more")}: ${miss.join(", ")}</div></div>`:`<div style="margin-top:8px;font-size:12px;color:var(--mut)">${L2("Sinkron inventory untuk menghitung jumlah set.","Sync inventory to count sets.")}</div>`;
   htmlOut+=`<div class="deck-wrap" style="grid-column:1/-1"><div class="deck-hdr" id="deckToggle"><div class="deck-title">${t("deckTitle")} (${owned.length})</div><span class="tag">${t("deckToggle")(deckOpen)}</span></div>${setTxt}${deckOpen?`<div class="deck-body"><div class="grid">${owned.map(cardHtml).join("")}</div></div>`:`<div class="deck-icons">${chipsHtml}</div>`}</div>`;
  }
  $("grid").innerHTML=htmlOut||`<p class="note">${t("empty")}</p>`;
@@ -689,7 +736,7 @@ function travel(){
  const tv=S.travel;
  $("flyStat").innerHTML=(tv&&tv.arr>now)?(L(tv.dest)==="torn"?`${t("returnTorn")} (<span class="cd-trv" data-t="${tv.arr}"></span>)`:`${t("flyingStat")}<b>${tv.dest}</b> (<span class="cd-trv" data-t="${tv.arr}"></span>)`):(tv&&tv.dest&&L(tv.dest)!=="torn"?`${t("landedAt")}<b>${tv.dest}</b>`:t("noFlight"));
 
- const bitsCard=`<div class="card tcard"><div class="nm">🏙️ Bits 'n' Bobs (Torn City)</div><div class="row">🏪 ${t("bitsInfo")}<b>${S.cfg.tick}m</b></div><div class="pl"><span><b>${t("nextRestock")}</b></span><span>${wib(Math.ceil(now/tk)*tk)} WIB <b class="cd" data-d="${Math.ceil(now/tk)*tk}"></b></span></div><a class="go" href="https://www.torn.com/shops.php?step=bitsnbobs" target="_blank" rel="noopener">${t("bitsShop")}</a></div>`;
+ const bitsCard=`<div class="card tcard"><div class="nm"><i class='i i-city'></i> Bits 'n' Bobs (Torn City)</div><div class="row"><i class='i i-store'></i> ${t("bitsInfo")}<b>${S.cfg.tick}m</b></div><div class="pl"><span><b>${t("nextRestock")}</b></span><span>${wib(Math.ceil(now/tk)*tk)} WIB <b class="cd" data-d="${Math.ceil(now/tk)*tk}"></b></span></div><a class="go" href="https://www.torn.com/shops.php?step=bitsnbobs" target="_blank" rel="noopener">${t("bitsShop")}</a></div>`;
 
  $("tg").innerHTML=bitsCard+Object.keys(C).filter(c=>c!=="city").map(c=>{
   const f=mins(c)*m,fm=f*6e4;
@@ -699,11 +746,11 @@ function travel(){
   const row=(cls,id,name,q,extra,info)=>`<div class="ti ${cls}"><div class="tin">${img(id)}<b>${name}</b><span>${q===null?"":L2("stok ","stock ")+q.toLocaleString("id-ID")}${extra}</span></div><div>${info}</div></div>`;
   const recs=I.filter(i=>i[3]===c).map(i=>{const st=S.stk[L(i[1])],x=nextDep(c,i[1]);
    const cd=x.depNow?`<b class="cd-now">${L2("· sekarang!","· now!")}</b>`:`<b class="cd" data-d="${x.d}"></b>`;
-   return row(S.chk[i[1]]?"own":st&&st.q===0?"sz":"",i[4],i[1],st?st.q:null,st&&st.src?` [${st.src[0]}]`:"",`🕒 ${L2("Berangkat","Depart")} <b>${wib(x.d)}</b> ${cd} · ${t("arrive")} ${wib(x.a)}${x.rng.conf>1?" ⚠️":""}`)}).join("");
+   return row(S.chk[i[1]]?"own":st&&st.q===0?"sz":"",i[4],i[1],st?st.q:null,st&&st.src?` [${st.src[0]}]`:"",`<i class='i i-clock'></i> ${L2("Berangkat","Depart")} <b>${wib(x.d)}</b> ${cd} · ${t("arrive")} ${wib(x.a)}${x.rng.conf>1?" <i class='i i-warn'></i>":""}`)}).join("");
   const mine=new Set(I.filter(i=>i[3]===c).map(i=>L(i[1])));
   const rest=Object.entries((S.all||{})[c]||{}).filter(([k])=>!mine.has(k)).map(([,v])=>v).sort((a,b)=>(b.q>0)-(a.q>0)||a.n.localeCompare(b.n));
-  const restHtml=rest.length?`<div class="lbl">${L2("Item lainnya","Other items")} (${rest.length})</div>${rest.map(v=>{const w=when({id:v.id,c,q:v.q,u:v.u});return row(v.q?"":"sz",v.id,hx(v.n),v.q,v.c?` · $${v.c.toLocaleString("en-US")}`:"",w[1])}).join("")}`:"";
-  return`<div class="card tcard ${trvOpen===c?"open":""}" data-cc="${c}"><div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">✈️ ${dur(f)} ${t("oneWay")} · ${t("nowArr")}: <b>${wib(nowArrival)}</b></div><div class="tbody">${recs}${restHtml}</div><button class="cbtn tmore" data-more="${c}">${trvOpen===c?L2("▲ Ringkas","▲ Collapse"):L2("▼ Tampilkan semua item","▼ Show all items")}</button>${travelBtn(c)}</div>`;
+  const restHtml=rest.length?`${rest.map(v=>{const w=when({id:v.id,c,q:v.q,u:v.u});return row(v.q?"":"sz",v.id,hx(v.n),v.q,v.c?` · $${v.c.toLocaleString("en-US")}`:"",w[1])}).join("")}`:"";
+  return`<div class="card tcard ${trvOpen===c?"open":""}" data-cc="${c}"><div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row"><i class='i i-plane'></i> ${dur(f)} ${t("oneWay")} · ${t("nowArr")}: <b>${wib(nowArrival)}</b></div><div class="tbody">${recs}${restHtml}</div><button class="cbtn tmore" data-more="${c}">${trvOpen===c?L2("▲ Ringkas","▲ Collapse"):L2("▼ Tampilkan semua item","▼ Show all items")}</button>${travelBtn(c)}</div>`;
  }).join("");
  $("tg").querySelectorAll("[data-more]").forEach(b=>{
   const body=b.previousElementSibling;
@@ -944,11 +991,12 @@ function renderLogs(){
 }
 
 const totEv=()=>Object.values(S.ev).reduce((x,a)=>x+a.length,0);
-function sysbar(){const e=$("sys");if(!e)return;const v=Object.values(S.provInfo||{}),ok=v.filter(x=>x.ok).length;const c=!v.length?"w":ok===v.length?"":ok?"w":"e",tx=!v.length?"NO DATA":ok===v.length?"LINK STABLE":ok?"LINK DEGRADED":"LINK DOWN";e.innerHTML=`<i class="dot ${c}"></i>SYSTEM // ${tx} · ${wib(Date.now())} WIB`}
-function stat(m){sysbar();
- const ps=Object.entries(S.provInfo||{}).map(([k,v])=>k+": "+(v.ok?"OK":"Err")).join("/");
- $("as").textContent=(S.cfg.auto?t("autoOn"):t("autoOff"))+(ps?" · ["+ps+"]":"")+" · "+(m||wib(Date.now())+" WIB")+" · restock: "+totEv();
-}
+let sysNote="";
+function sysbar(){const e=$("sys");if(!e)return;const v=Object.entries(S.provInfo||{}),bad=v.filter(x=>!x[1].ok),ok=v.length-bad.length;
+ const c=!v.length?"w":!bad.length?"":ok?"w":"e",tx=!v.length?"NO DATA":!bad.length?"LINK STABLE":ok?"LINK DEGRADED":"LINK DOWN";
+ const who=bad.map(([k,x])=>k+" error"+(x.e?" ("+x.e+")":"")).join(", ");
+ e.innerHTML=`<i class="dot ${c}"></i><div><b>${tx}</b>${who?`<span class="bad ${c}">${hx(who)}</span>`:""}<small>${hx(sysNote||wib(Date.now())+" WIB")} · restock ${totEv()}</small></div>`}
+function stat(m){sysNote=m||"";sysbar()}
 
 const MIN_API_MS=45000;
 let lastApiCall=0,inFlightStock=false;
@@ -982,7 +1030,7 @@ async function fetchStock(q){
    const nm=reqs[i].name,r=res[i];
    if(r.status==="fulfilled"){
     const cnt=Object.keys(r.value.data.items).length;
-    pInfo[nm]={ok:cnt>0,n:cnt,u:r.value.data.u};
+    pInfo[nm]={ok:cnt>0,n:cnt,u:r.value.data.u,e:cnt?"":"data kosong"};
     if(cnt){
      notes.push(`${nm}: ${cnt}`);
      for(const[ik,val]of Object.entries(r.value.data.items)){
@@ -991,7 +1039,7 @@ async function fetchStock(q){
      }
     }else errs.push(`${nm}: empty`);
    }else{
-    pInfo[nm]={ok:false,n:0,u:0};
+    pInfo[nm]={ok:false,n:0,u:0,e:String(r.reason?.message||"gagal diambil").slice(0,40)};
     errs.push(`${nm}: ${r.reason?.message||"err"}`);
    }
   }
@@ -1050,7 +1098,7 @@ function scheduleAuto(){
  tm=setTimeout(async()=>{await fetchStock(true);scheduleAuto()},delay);
 }
 function setAuto(){
- clearTimeout(tm);tm=null;$("au").textContent=S.cfg.auto?t("autoOn"):t("autoOff");
+ clearTimeout(tm);tm=null;$("au").innerHTML=S.cfg.auto?t("autoOn"):t("autoOff");
  if(S.cfg.auto){fetchStock(true);scheduleAuto();wake()}
  else{if(wl){wl.release();wl=null}stat()}
 }
@@ -1084,7 +1132,7 @@ function settings(){
  $("mins").querySelectorAll("input").forEach(e=>e.oninput=()=>{S.cfg.mins[e.dataset.c]=+e.value||C[e.dataset.c][2];save()});
 }
 
-function twoStep(el,getLbl,fn){let armed=false,ti=null;el.onclick=()=>{if(!armed){armed=true;el.textContent=t("confirmAgain");clearTimeout(ti);ti=setTimeout(()=>{armed=false;el.textContent=getLbl()},4000);return}armed=false;clearTimeout(ti);el.textContent=getLbl();fn()}}
+function twoStep(el,getLbl,fn){let armed=false,ti=null;el.onclick=()=>{if(!armed){armed=true;el.textContent=t("confirmAgain");clearTimeout(ti);ti=setTimeout(()=>{armed=false;el.innerHTML=getLbl()},4000);return}armed=false;clearTimeout(ti);el.innerHTML=getLbl();fn()}}
 
 $("langBtn").onclick=()=>{S.cfg.lang=S.cfg.lang==="en"?"id":"en";filt=t("all");save();applyChrome();go()};
 $("viewBtn").onclick=()=>{S.cfg.view=S.cfg.view==="mobile"?"desktop":"mobile";save();applyChrome()};
