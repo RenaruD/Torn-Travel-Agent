@@ -61,6 +61,7 @@ input:disabled{opacity:.65;cursor:not-allowed}
 .cbtn{background:transparent;color:var(--tx);border:1px solid var(--ac);border-radius:4px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer;margin-top:8px}.cbtn.on{background:var(--ac);color:#000}.cbox svg{width:100%;height:auto;font-size:9px;margin-top:8px;display:block}.cbox svg text{fill:currentColor}.crng{display:flex;gap:6px}.clist{font-size:12px;line-height:1.7;margin:6px 0}
 .tcard{height:500px;align-self:start}.tcard.open{height:auto}.tcard .tbody{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px}.tcard .tbody>*{flex-shrink:0}.tcard.open .tbody{flex:none;overflow:visible}.tcard .tbody.cut{-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}.tcard .go{margin-top:auto;flex-shrink:0}.tcard .tmore{margin-top:0;flex-shrink:0}.tmore[hidden]{display:none}
 .deck-body{margin-top:12px}
+.ti{border-top:1px solid var(--bd);padding-top:7px;font-size:13px;line-height:1.55}.tin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tin span{color:var(--mut);font-size:12px}.ti.sz .tin span{color:var(--wr)}.ti.own .tin b{color:var(--ac)}
 .tabs[hidden]{display:none}.tabs .tab{flex:1 1 0;min-width:0;padding:9px 4px;font-size:13px;letter-spacing:0}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
 .bnav button{flex:1;max-width:120px;min-width:0;background:none;border:0;border-top:2px solid transparent;color:var(--mut);font:inherit;padding:7px 2px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -692,14 +693,17 @@ function travel(){
 
  $("tg").innerHTML=bitsCard+Object.keys(C).filter(c=>c!=="city").map(c=>{
   const f=mins(c)*m,fm=f*6e4;
-  const its=I.filter(i=>i[3]===c).map(i=>{const s=S.stk[L(i[1])];const st=s?(s.q>0?` · ${s.q.toLocaleString()}`:" · 0"):"";const tg=s&&s.src?` [${s.src[0]}]`:"";return`<span class="tag ${S.chk[i[1]]?"q":s&&s.q===0?"sz":""}"><img class="ico-sm" src="https://www.torn.com/images/items/${i[4]}/small.png" alt="" onerror="this.style.display='none'">${i[1]}${st}${tg}</span>`}).join(" ");
   const flyingHere=Boolean(tv&&tv.arr>now&&matchDest(tv.dest,c));
   const nowArrival=flyingHere?tv.arr:(now+fm);
-  const recs=I.filter(i=>i[3]===c).map(i=>{const x=nextDep(c,i[1]);const ar=x.avgRestockMs?Math.round(x.avgRestockMs/6e4)+"m":"-";const aw=x.avgWaitMs?Math.round(x.avgWaitMs/6e4)+"m":"-";const as=x.avgSellMs?Math.round(x.avgSellMs/6e4)+"m":"-";const depCd=x.depNow?`<b class="cd-now">${S.cfg.lang==="en"?"· now!":"· sekarang!"}</b>`:`<b class="cd" data-d="${x.d}"></b>`;return`<div class="pl"><span>📊 ${i[1]} (${ar}/${aw}/${as}): ${t("depart")} <b>${wib(x.d)}</b> ${depCd}</span><span>${t("arrive")} ${wib(x.a)}${x.rng.conf>1?" ⚠️":""}</span></div>`}).join("");
+  const img=id=>id?`<img class="ico-sm" loading="lazy" src="https://www.torn.com/images/items/${id}/small.png" alt="" onerror="this.style.display='none'">`:"";
+  const row=(cls,id,name,q,extra,info)=>`<div class="ti ${cls}"><div class="tin">${img(id)}<b>${name}</b><span>${q===null?"":L2("stok ","stock ")+q.toLocaleString("id-ID")}${extra}</span></div><div>${info}</div></div>`;
+  const recs=I.filter(i=>i[3]===c).map(i=>{const st=S.stk[L(i[1])],x=nextDep(c,i[1]);
+   const cd=x.depNow?`<b class="cd-now">${L2("· sekarang!","· now!")}</b>`:`<b class="cd" data-d="${x.d}"></b>`;
+   return row(S.chk[i[1]]?"own":st&&st.q===0?"sz":"",i[4],i[1],st?st.q:null,st&&st.src?` [${st.src[0]}]`:"",`🕒 ${L2("Berangkat","Depart")} <b>${wib(x.d)}</b> ${cd} · ${t("arrive")} ${wib(x.a)}${x.rng.conf>1?" ⚠️":""}`)}).join("");
   const mine=new Set(I.filter(i=>i[3]===c).map(i=>L(i[1])));
   const rest=Object.entries((S.all||{})[c]||{}).filter(([k])=>!mine.has(k)).map(([,v])=>v).sort((a,b)=>(b.q>0)-(a.q>0)||a.n.localeCompare(b.n));
-  const restHtml=rest.length?`<div class="trest"><div class="lbl">${L2("Item lainnya","Other items")} (${rest.length})</div><div class="row">${rest.map(v=>`<span class="tag ${v.q?"":"sz"}">${v.id?`<img class="ico-sm" loading="lazy" src="https://www.torn.com/images/items/${v.id}/small.png" alt="" onerror="this.style.display='none'">`:""}${esc(v.n).replace(/</g,"&lt;")} · ${v.q.toLocaleString("id-ID")}${v.c?` · $${v.c.toLocaleString("en-US")}`:""}</span>`).join(" ")}</div></div>`:"";
-  return`<div class="card tcard ${trvOpen===c?"open":""}" data-cc="${c}"><div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">✈️ ${dur(f)} ${t("oneWay")} · ${t("nowArr")}: <b>${wib(nowArrival)}</b></div><div class="tbody"><div class="row">${its}</div>${recs}${restHtml}</div><button class="cbtn tmore" data-more="${c}">${trvOpen===c?L2("▲ Ringkas","▲ Collapse"):L2("▼ Tampilkan semua item","▼ Show all items")}</button>${travelBtn(c)}</div>`;
+  const restHtml=rest.length?`<div class="lbl">${L2("Item lainnya","Other items")} (${rest.length})</div>${rest.map(v=>{const w=when({id:v.id,c,q:v.q,u:v.u});return row(v.q?"":"sz",v.id,hx(v.n),v.q,v.c?` · $${v.c.toLocaleString("en-US")}`:"",w[1])}).join("")}`:"";
+  return`<div class="card tcard ${trvOpen===c?"open":""}" data-cc="${c}"><div class="nm">${C[c][1]} ${C[c][0]}</div><div class="row">✈️ ${dur(f)} ${t("oneWay")} · ${t("nowArr")}: <b>${wib(nowArrival)}</b></div><div class="tbody">${recs}${restHtml}</div><button class="cbtn tmore" data-more="${c}">${trvOpen===c?L2("▲ Ringkas","▲ Collapse"):L2("▼ Tampilkan semua item","▼ Show all items")}</button>${travelBtn(c)}</div>`;
  }).join("");
  $("tg").querySelectorAll("[data-more]").forEach(b=>{
   const body=b.previousElementSibling;
